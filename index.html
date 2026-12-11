@@ -1,0 +1,1751 @@
+<!doctype html>
+<html lang="id" class="dark">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>SMARTNEST</title>
+
+		<!-- Tailwind CSS -->
+		<script src="https://cdn.tailwindcss.com"></script>
+
+		<!-- Bootstrap Icons -->
+		<link
+			rel="stylesheet"
+			href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+		/>
+
+		<!-- Google Fonts: Space Grotesk & Inter -->
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+			rel="stylesheet"
+		/>
+
+		<script>
+			tailwind.config = {
+				darkMode: "class",
+				theme: {
+					extend: {
+						fontFamily: {
+							sans: ["Inter", "sans-serif"],
+							display: ["Space Grotesk", "sans-serif"],
+						},
+						colors: {
+							obsidian: "#060913",
+							panel: "#0D1324",
+							cyber: "#00F0FF",
+							neonAmber: "#FFB800",
+							neonRose: "#FF2A5F",
+							neonEmerald: "#10B981",
+						},
+					},
+				},
+			};
+		</script>
+
+		<style>
+			body {
+				background-color: #060913;
+				background-image:
+					radial-gradient(
+						circle at 15% 15%,
+						rgba(0, 240, 255, 0.08) 0%,
+						transparent 40%
+					),
+					radial-gradient(
+						circle at 85% 80%,
+						rgba(139, 92, 246, 0.08) 0%,
+						transparent 40%
+					),
+					linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+					linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+				background-size:
+					100% 100%,
+					100% 100%,
+					36px 36px,
+					36px 36px;
+				color: #e2e8f0;
+				overflow-x: hidden;
+			}
+
+			.glass-card {
+				background: rgba(13, 19, 36, 0.78);
+				backdrop-filter: blur(14px);
+				-webkit-backdrop-filter: blur(14px);
+				border: 1px solid rgba(255, 255, 255, 0.08);
+				box-shadow: 0 10px 35px -10px rgba(0, 0, 0, 0.65);
+			}
+
+			.glass-card-hover {
+				transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+			}
+			.glass-card-hover:hover {
+				border-color: rgba(0, 240, 255, 0.35);
+				transform: translateY(-2px);
+			}
+
+			/* Lampu Putih Glow Effect */
+			.room-lit {
+				background: radial-gradient(
+					circle at 50% 35%,
+					rgba(255, 243, 196, 0.26) 0%,
+					rgba(255, 224, 130, 0.07) 65%,
+					rgba(15, 23, 42, 0.6) 100%
+				) !important;
+				border-color: rgba(253, 224, 71, 0.65) !important;
+				box-shadow:
+					inset 0 0 28px rgba(253, 224, 71, 0.22),
+					0 0 18px rgba(253, 224, 71, 0.14);
+			}
+
+			/* Lampu RGB Animated Glow */
+			@keyframes rgbShift {
+				0% {
+					box-shadow:
+						inset 0 0 28px rgba(0, 240, 255, 0.32),
+						0 0 18px rgba(0, 240, 255, 0.25);
+					border-color: #00f0ff;
+				}
+				33% {
+					box-shadow:
+						inset 0 0 28px rgba(236, 72, 153, 0.32),
+						0 0 18px rgba(236, 72, 153, 0.25);
+					border-color: #ec4899;
+				}
+				66% {
+					box-shadow:
+						inset 0 0 28px rgba(168, 85, 247, 0.32),
+						0 0 18px rgba(168, 85, 247, 0.25);
+					border-color: #a855f7;
+				}
+				100% {
+					box-shadow:
+						inset 0 0 28px rgba(0, 240, 255, 0.32),
+						0 0 18px rgba(0, 240, 255, 0.25);
+					border-color: #00f0ff;
+				}
+			}
+
+			.rgb-active {
+				animation: rgbShift 4s linear infinite;
+			}
+
+			@keyframes rgbText {
+				0% {
+					color: #00f0ff;
+				}
+				33% {
+					color: #f472b6;
+				}
+				66% {
+					color: #c084fc;
+				}
+				100% {
+					color: #00f0ff;
+				}
+			}
+			.rgb-icon-active {
+				animation: rgbText 4s linear infinite;
+			}
+
+			/* Alarm Pulse */
+			@keyframes alarmPulse {
+				0%,
+				100% {
+					background-color: rgba(255, 42, 95, 0.15);
+					border-color: rgba(255, 42, 95, 0.8);
+				}
+				50% {
+					background-color: rgba(255, 42, 95, 0.35);
+					border-color: #ff2a5f;
+					box-shadow: 0 0 25px rgba(255, 42, 95, 0.45);
+				}
+			}
+			.alarm-active {
+				animation: alarmPulse 0.9s infinite;
+			}
+
+			/* Custom Range Slider */
+			input[type="range"] {
+				-webkit-appearance: none;
+				appearance: none;
+				height: 6px;
+				border-radius: 999px;
+				background: rgba(255, 255, 255, 0.12);
+				outline: none;
+			}
+			input[type="range"]::-webkit-slider-thumb {
+				-webkit-appearance: none;
+				appearance: none;
+				width: 18px;
+				height: 18px;
+				border-radius: 50%;
+				background: #00f0ff;
+				cursor: pointer;
+				box-shadow: 0 0 12px rgba(0, 240, 255, 0.85);
+				border: 2px solid #060913;
+				transition: transform 0.15s ease;
+			}
+			input[type="range"]::-webkit-slider-thumb:hover {
+				transform: scale(1.18);
+			}
+
+			/* Toggle Switch */
+			.toggle-checkbox:checked {
+				right: 0;
+				border-color: #00f0ff;
+			}
+			.toggle-checkbox:checked + .toggle-label {
+				background-color: rgba(0, 240, 255, 0.25);
+				border-color: #00f0ff;
+			}
+		</style>
+	</head>
+	<body
+		class="min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200"
+	>
+		<!-- Toast Notification Container -->
+		<div
+			id="toast-container"
+			class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"
+		></div>
+
+		<!-- HEADER FUTURISTIK -->
+		<header
+			class="sticky top-0 z-40 glass-card border-b border-white/10 px-4 sm:px-6 lg:px-8 py-3.5"
+		>
+			<div
+				class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3"
+			>
+				<!-- Brand -->
+				<div class="flex items-center gap-3">
+					<div
+						class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400/20 to-indigo-500/20 border border-cyan-400/40 flex items-center justify-center shadow-[0_0_15px_rgba(0,240,255,0.2)]"
+					>
+						<i class="bi bi-cpu-fill text-cyan-400 text-xl"></i>
+					</div>
+					<div>
+						<div class="flex items-center gap-2">
+							<h1
+								class="font-display font-bold text-lg sm:text-xl tracking-tight text-white"
+							>
+								AETHER <span class="text-cyan-400">HOME</span>
+							</h1>
+							<span
+								class="hidden sm:inline-block text-[10px] font-display uppercase tracking-widest px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-400/30"
+								>ESP32 IoT</span
+							>
+						</div>
+						<p class="text-xs text-slate-400">
+							Smart Miniature Telemetry &amp; Automation
+						</p>
+					</div>
+				</div>
+
+				<!-- Status & Action Buttons -->
+				<div class="flex items-center gap-2 sm:gap-3">
+					<!-- Connection Badge -->
+					<div
+						id="connection-badge"
+						class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-300 text-xs font-medium"
+					>
+						<span
+							id="connection-dot"
+							class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"
+						></span>
+						<span id="connection-text">Demo Mode</span>
+					</div>
+
+					<!-- Audio Toggle -->
+					<button
+						id="btn-audio"
+						onclick="toggleAudio()"
+						title="Aktifkan/Matikan Efek Suara Web"
+						class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-cyan-400 transition"
+					>
+						<i id="icon-audio" class="bi bi-volume-up-fill text-base"></i>
+					</button>
+
+					<!-- Ping Test Button -->
+					<button
+						onclick="runPingTest()"
+						class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 text-xs sm:text-sm font-medium transition active:scale-95"
+					>
+						<i class="bi bi-broadcast"></i>
+						<span class="hidden md:inline">Ping Test</span>
+					</button>
+
+					<!-- Blynk Config Modal Trigger -->
+					<button
+						onclick="openConfigModal()"
+						class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-semibold text-xs sm:text-sm shadow-[0_0_20px_rgba(0,240,255,0.3)] transition active:scale-95"
+					>
+						<i class="bi bi-sliders2"></i>
+						<span>Blynk API</span>
+					</button>
+				</div>
+			</div>
+		</header>
+
+		<!-- MAIN CONTENT -->
+		<main
+			class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6"
+		>
+			<!-- TOP GRID: DENAH INTERAKTIF 2D + CLIMATE & SECURITY -->
+			<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+				<!-- DENAH RUMAH INTERAKTIF 2D (7 Kolom) -->
+				<section
+					class="lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col justify-between"
+				>
+					<div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+						<div>
+							<h2
+								class="font-display font-semibold text-base sm:text-lg text-white flex items-center gap-2"
+							>
+								<i class="bi bi-bounding-box text-cyan-400"></i>
+								Blueprint Denah Rumah Real-Time
+							</h2>
+							<p class="text-xs text-slate-400">
+								Klik ruangan untuk kontrol cepat atau uji penutup sensor LDR
+							</p>
+						</div>
+						<div class="flex items-center gap-2 text-[11px] text-slate-400">
+							<span class="flex items-center gap-1"
+								><span
+									class="w-2.5 h-2.5 rounded-full bg-amber-300 inline-block"
+								></span>
+								Lampu Putih</span
+							>
+							<span class="flex items-center gap-1"
+								><span
+									class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"
+								></span>
+								RGB</span
+							>
+						</div>
+					</div>
+
+					<!-- BLUEPRINT VISUAL CONTAINER -->
+					<div
+						class="relative bg-slate-950/80 border border-white/10 rounded-2xl p-3 sm:p-5 select-none"
+					>
+						<!-- Atap Dekoratif Blueprint -->
+						<div class="grid grid-cols-12 gap-2.5 items-end">
+							<!-- Rumah Utama (Kamar 1, Kamar 2, Dapur, Ruang Tamu) -->
+							<div class="col-span-12 sm:col-span-8 flex flex-col gap-2.5">
+								<!-- Garis Atap Rumah Utama -->
+								<div
+									class="h-6 w-full relative flex items-center justify-center"
+								>
+									<svg
+										viewBox="0 0 400 32"
+										class="w-full h-full stroke-cyan-500/40 fill-none"
+										stroke-width="2"
+									>
+										<polyline points="4,30 200,3 396,30" />
+									</svg>
+									<span
+										class="absolute bottom-0 text-[10px] font-display tracking-widest text-cyan-400/70 uppercase"
+										>Rumah Utama (2 Lantai)</span
+									>
+								</div>
+
+								<!-- LANTAI 2: KAMAR 1 & KAMAR 2 -->
+								<div class="grid grid-cols-2 gap-2.5">
+									<!-- KAMAR 1 -->
+									<div
+										id="map-kamar1"
+										onclick="handleRoomClick('V1')"
+										class="cursor-pointer rounded-xl border border-purple-400/30 bg-purple-950/25 p-3 sm:p-4 transition-all duration-300 relative overflow-hidden min-h-[125px] flex flex-col justify-between"
+									>
+										<div class="flex items-start justify-between gap-1">
+											<div>
+												<span
+													class="text-[10px] uppercase tracking-wider text-purple-300/80 font-semibold"
+													>Lantai 2 • D16</span
+												>
+												<h3
+													class="font-display font-bold text-sm sm:text-base text-white"
+												>
+													Kamar 1
+												</h3>
+											</div>
+											<i
+												id="map-icon-kamar1"
+												class="bi bi-lightbulb text-lg text-slate-500 transition-colors"
+											></i>
+										</div>
+
+										<!-- Sensor LDR Badge + Simulasi Tutup Kamar 1 -->
+										<div
+											class="mt-3 pt-2 border-t border-white/10 flex items-center justify-between gap-1"
+											onclick="event.stopPropagation()"
+										>
+											<div class="flex items-center gap-1.5 text-[11px]">
+												<i
+													id="ldr-status-icon"
+													class="bi bi-sun-fill text-amber-400"
+												></i>
+												<span
+													id="ldr-status-label"
+													class="text-slate-300 font-medium"
+													>Terang</span
+												>
+											</div>
+											<button
+												id="btn-sim-ldr"
+												onclick="toggleSimLDR()"
+												class="px-2 py-1 rounded-lg text-[10px] font-semibold bg-white/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 transition"
+											>
+												Tutup Atap
+											</button>
+										</div>
+									</div>
+
+									<!-- KAMAR 2 -->
+									<div
+										id="map-kamar2"
+										onclick="handleRoomClick('V2')"
+										class="cursor-pointer rounded-xl border border-emerald-400/30 bg-emerald-950/25 p-3 sm:p-4 transition-all duration-300 relative overflow-hidden min-h-[125px] flex flex-col justify-between"
+									>
+										<div class="flex items-start justify-between gap-1">
+											<div>
+												<span
+													class="text-[10px] uppercase tracking-wider text-emerald-300/80 font-semibold"
+													>Lantai 2 • D17</span
+												>
+												<h3
+													class="font-display font-bold text-sm sm:text-base text-white"
+												>
+													Kamar 2
+												</h3>
+											</div>
+											<i
+												id="map-icon-kamar2"
+												class="bi bi-lightbulb text-lg text-slate-500 transition-colors"
+											></i>
+										</div>
+										<div
+											class="mt-3 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400"
+										>
+											<span>1x Lampu Putih</span>
+											<span
+												id="map-state-kamar2"
+												class="font-semibold text-slate-500"
+												>OFF</span
+											>
+										</div>
+									</div>
+								</div>
+
+								<!-- Pembatas Lantai -->
+								<div class="h-1.5 rounded-full bg-white/10 w-full"></div>
+
+								<!-- LANTAI 1: DAPUR & RUANG TAMU -->
+								<div class="grid grid-cols-2 gap-2.5">
+									<!-- DAPUR -->
+									<div
+										id="map-dapur"
+										onclick="handleRoomClick('V3')"
+										class="cursor-pointer rounded-xl border border-cyan-400/30 bg-cyan-950/25 p-3 sm:p-4 transition-all duration-300 relative overflow-hidden min-h-[125px] flex flex-col justify-between"
+									>
+										<div class="flex items-start justify-between gap-1">
+											<div>
+												<span
+													class="text-[10px] uppercase tracking-wider text-cyan-300/80 font-semibold"
+													>Lantai 1 • D18</span
+												>
+												<h3
+													class="font-display font-bold text-sm sm:text-base text-white"
+												>
+													Dapur
+												</h3>
+											</div>
+											<i
+												id="map-icon-dapur"
+												class="bi bi-lightbulb text-lg text-slate-500 transition-colors"
+											></i>
+										</div>
+										<div
+											class="mt-3 pt-2 border-t border-white/10 flex items-center justify-between text-[11px]"
+										>
+											<span class="text-cyan-300 flex items-center gap-1">
+												<i class="bi bi-thermometer-half"></i>
+												<span id="map-temp-badge">28.5°C</span>
+											</span>
+											<span class="text-slate-400">DHT11 (D27)</span>
+										</div>
+									</div>
+
+									<!-- RUANG TAMU -->
+									<div
+										id="map-tamu"
+										onclick="handleRoomClick('V4')"
+										class="cursor-pointer rounded-xl border border-rose-400/30 bg-rose-950/25 p-3 sm:p-4 transition-all duration-300 relative overflow-hidden min-h-[125px] flex flex-col justify-between"
+									>
+										<div class="flex items-start justify-between gap-1">
+											<div>
+												<span
+													class="text-[10px] uppercase tracking-wider text-rose-300/80 font-semibold"
+													>Lantai 1 • D19/D23</span
+												>
+												<h3
+													class="font-display font-bold text-sm sm:text-base text-white"
+												>
+													Ruang Tamu
+												</h3>
+											</div>
+											<div class="flex items-center gap-1.5">
+												<i
+													id="map-rgb-tamu"
+													class="bi bi-stars text-base text-slate-600"
+													title="Lampu RGB Ruang Tamu"
+												></i>
+												<i
+													id="map-icon-tamu"
+													class="bi bi-lightbulb text-lg text-slate-500 transition-colors"
+												></i>
+											</div>
+										</div>
+										<div
+											class="mt-3 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400"
+										>
+											<span>Putih + RGB</span>
+											<span
+												id="map-state-tamu"
+												class="font-semibold text-slate-500"
+												>OFF</span
+											>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<!-- GARASI (Samping Kanan Rumah) -->
+							<div class="col-span-12 sm:col-span-4 flex flex-col gap-2">
+								<!-- Atap Miring Garasi -->
+								<div class="h-5 w-full hidden sm:flex items-end">
+									<svg
+										viewBox="0 0 200 24"
+										class="w-full h-full stroke-lime-400/40 fill-none"
+										stroke-width="2"
+									>
+										<line x1="2" y1="4" x2="198" y2="22" />
+									</svg>
+								</div>
+
+								<div
+									id="map-garasi"
+									onclick="handleRoomClick('V5')"
+									class="cursor-pointer rounded-xl border border-lime-400/30 bg-lime-950/20 p-3.5 sm:p-4 transition-all duration-300 relative overflow-hidden min-h-[165px] sm:min-h-[268px] flex flex-col justify-between"
+								>
+									<div>
+										<div class="flex items-start justify-between gap-1">
+											<div>
+												<span
+													class="text-[10px] uppercase tracking-wider text-lime-300/80 font-semibold"
+													>Samping • D21/D22</span
+												>
+												<h3
+													class="font-display font-bold text-sm sm:text-base text-white"
+												>
+													Garasi
+												</h3>
+											</div>
+											<div class="flex items-center gap-1">
+												<i
+													id="map-rgb-garasi"
+													class="bi bi-stars text-base text-slate-600"
+													title="Lampu RGB Garasi"
+												></i>
+												<i
+													id="map-icon-garasi1"
+													class="bi bi-lightbulb text-base text-slate-500"
+												></i>
+												<i
+													id="map-icon-garasi2"
+													class="bi bi-lightbulb text-base text-slate-500"
+												></i>
+											</div>
+										</div>
+
+										<!-- Buzzer Indicator di Dinding Kiri Garasi -->
+										<div
+											id="map-buzzer-box"
+											class="mt-3 p-2 rounded-lg bg-slate-900/90 border border-white/10 flex items-center gap-2 transition-all"
+										>
+											<div
+												id="map-buzzer-icon-wrap"
+												class="w-7 h-7 rounded-lg bg-white/5 flex items-center justify-center text-slate-400"
+											>
+												<i
+													id="map-buzzer-icon"
+													class="bi bi-bell-fill text-sm"
+												></i>
+											</div>
+											<div class="leading-tight">
+												<p class="text-[11px] font-semibold text-slate-200">
+													Buzzer (D26)
+												</p>
+												<p
+													id="map-buzzer-status"
+													class="text-[10px] text-slate-400"
+												>
+													Standby
+												</p>
+											</div>
+										</div>
+									</div>
+
+									<div
+										class="mt-3 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400"
+									>
+										<span>2x Putih + 1x RGB</span>
+										<span
+											id="map-state-garasi"
+											class="font-semibold text-slate-500"
+											>OFF</span
+										>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</section>
+
+				<!-- KOLOM KANAN: MONITORING IKLIM DAPUR & SISTEM KEAMANAN (5 Kolom) -->
+				<section class="lg:col-span-5 flex flex-col gap-6">
+					<!-- KARTU MONITORING DHT11 DAPUR (V6 & V7) -->
+					<div
+						id="climate-card"
+						class="glass-card rounded-2xl p-5 transition-all duration-300"
+					>
+						<div class="flex items-center justify-between mb-4">
+							<div>
+								<h2
+									class="font-display font-semibold text-base sm:text-lg text-white flex items-center gap-2"
+								>
+									<i class="bi bi-thermometer-sun text-cyan-400"></i>
+									Iklim Dapur (DHT11)
+								</h2>
+								<p class="text-xs text-slate-400">
+									Sensor Pin D27 • Virtual Pin V6 &amp; V7
+								</p>
+							</div>
+							<span
+								id="temp-status-pill"
+								class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30"
+							>
+								Suhu Normal
+							</span>
+						</div>
+
+						<div class="grid grid-cols-2 gap-3.5 mb-5">
+							<!-- Suhu V6 -->
+							<div
+								class="rounded-xl bg-slate-950/70 border border-white/10 p-3.5 relative overflow-hidden"
+							>
+								<div
+									class="flex items-center justify-between text-xs text-slate-400 mb-1"
+								>
+									<span>Suhu (V6)</span>
+									<i class="bi bi-fire text-amber-400"></i>
+								</div>
+								<div class="flex items-baseline gap-1">
+									<span
+										id="val-temp"
+										class="font-display font-bold text-2xl sm:text-3xl text-white"
+										>28.5</span
+									>
+									<span class="text-sm font-medium text-cyan-400">°C</span>
+								</div>
+								<!-- Simulasi Suhu Cepat untuk Demo Offline -->
+								<div class="mt-2 flex items-center gap-1">
+									<button
+										onclick="adjustDemoTemp(-2)"
+										class="px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-[10px] text-slate-300"
+									>
+										-2°
+									</button>
+									<button
+										onclick="adjustDemoTemp(2)"
+										class="px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-[10px] text-slate-300"
+									>
+										+2°
+									</button>
+									<span class="text-[10px] text-slate-500 ml-auto"
+										>Uji Demo</span
+									>
+								</div>
+							</div>
+
+							<!-- Kelembaban V7 -->
+							<div
+								class="rounded-xl bg-slate-950/70 border border-white/10 p-3.5 relative overflow-hidden"
+							>
+								<div
+									class="flex items-center justify-between text-xs text-slate-400 mb-1"
+								>
+									<span>Kelembaban (V7)</span>
+									<i class="bi bi-droplet-fill text-cyan-400"></i>
+								</div>
+								<div class="flex items-baseline gap-1">
+									<span
+										id="val-hum"
+										class="font-display font-bold text-2xl sm:text-3xl text-white"
+										>62.0</span
+									>
+									<span class="text-sm font-medium text-cyan-400">%</span>
+								</div>
+								<div
+									class="mt-3 w-full bg-white/10 h-1.5 rounded-full overflow-hidden"
+								>
+									<div
+										id="bar-hum"
+										class="bg-gradient-to-r from-cyan-400 to-blue-500 h-full rounded-full transition-all duration-500"
+										style="width: 62%"
+									></div>
+								</div>
+							</div>
+						</div>
+
+						<!-- SLIDER BATAS SUHU ALARM (V8) -->
+						<div
+							class="rounded-xl bg-slate-950/60 border border-white/10 p-3.5"
+						>
+							<div class="flex items-center justify-between mb-2">
+								<label
+									for="slider-threshold"
+									class="text-xs font-medium text-slate-300 flex items-center gap-1.5"
+								>
+									<i class="bi bi-exclamation-triangle-fill text-amber-400"></i>
+									Batas Suhu Peringatan (V8)
+								</label>
+								<span
+									class="font-display font-bold text-sm text-cyan-300 bg-cyan-500/10 border border-cyan-400/30 px-2.5 py-0.5 rounded-lg"
+								>
+									<span id="val-threshold">35</span> °C
+								</span>
+							</div>
+							<input
+								id="slider-threshold"
+								type="range"
+								min="20"
+								max="50"
+								value="35"
+								class="w-full"
+								oninput="onThresholdInput(this.value)"
+								onchange="onThresholdCommit(this.value)"
+							/>
+							<div class="flex justify-between text-[10px] text-slate-500 mt-1">
+								<span>20°C (Sensitif)</span>
+								<span>35°C (Default)</span>
+								<span>50°C</span>
+							</div>
+						</div>
+					</div>
+
+					<!-- KARTU BEL PINTU & BUZZER GARASI (V9) -->
+					<div
+						class="glass-card rounded-2xl p-5 flex-1 flex flex-col justify-between"
+					>
+						<div class="flex items-start justify-between gap-3">
+							<div>
+								<h2
+									class="font-display font-semibold text-base sm:text-lg text-white flex items-center gap-2"
+								>
+									<i class="bi bi-bell-fill text-cyan-400"></i>
+									Bel Rumah &amp; Buzzer Garasi
+								</h2>
+								<p class="text-xs text-slate-400 mt-0.5">
+									Pin D26 • Nada Bel ("Ding-Dong") berbeda dengan Sirine Panas
+								</p>
+							</div>
+						</div>
+
+						<div
+							class="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
+						>
+							<button
+								id="btn-doorbell"
+								onclick="triggerDoorbell()"
+								class="flex-1 py-3.5 px-4 rounded-xl bg-gradient-to-r from-cyan-500 via-sky-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-slate-950 font-display font-bold text-sm sm:text-base shadow-[0_0_25px_rgba(0,240,255,0.3)] transition-all active:scale-95 flex items-center justify-center gap-2.5"
+							>
+								<i class="bi bi-soundwave text-lg"></i>
+								<span>Bunyikan Bel Rumah (V9)</span>
+							</button>
+						</div>
+					</div>
+				</section>
+			</div>
+
+			<!-- BOTTOM SECTION: KONTROL PENCAHAYAAN PINTAR (V0 - V5 & V10) -->
+			<section class="glass-card rounded-2xl p-5">
+				<div
+					class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 mb-5 border-b border-white/10"
+				>
+					<div>
+						<h2
+							class="font-display font-semibold text-lg text-white flex items-center gap-2"
+						>
+							<i class="bi bi-lightbulb-fill text-amber-300"></i>
+							Kontrol Pencahayaan Pintar (6 Lampu Putih + 2 RGB)
+						</h2>
+						<p class="text-xs text-slate-400 mt-0.5">
+							Pilih Mode 1 (Manual per ruangan) atau Mode 2 (Otomatis mengikuti
+							sensor LDR Kamar 1)
+						</p>
+					</div>
+
+					<!-- SWITCH MODE AUTO LDR (V0) -->
+					<div
+						class="flex items-center gap-3 bg-slate-950/80 border border-cyan-400/30 px-4 py-2.5 rounded-xl"
+					>
+						<div class="text-right">
+							<p class="text-xs font-semibold text-white">Mode Auto LDR (V0)</p>
+							<p id="mode-desc" class="text-[11px] text-cyan-400">
+								Mode 1: Kontrol Manual
+							</p>
+						</div>
+						<label class="relative inline-flex items-center cursor-pointer">
+							<input
+								id="switch-v0"
+								type="checkbox"
+								class="sr-only peer"
+								onchange="toggleAutoLDR(this.checked)"
+							/>
+							<div
+								class="w-12 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-6 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-500 border border-white/15"
+							></div>
+						</label>
+					</div>
+				</div>
+
+				<!-- GRID SAKLAR LAMPU -->
+				<div
+					id="manual-lights-grid"
+					class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 transition-opacity duration-300"
+				>
+					<!-- V1: KAMAR 1 -->
+					<div
+						id="card-V1"
+						class="glass-card-hover rounded-xl bg-slate-950/60 border border-white/10 p-4 flex items-center justify-between"
+					>
+						<div class="flex items-center gap-3">
+							<div
+								id="icon-box-V1"
+								class="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 transition-all"
+							>
+								<i class="bi bi-lamp-fill text-xl"></i>
+							</div>
+							<div>
+								<div class="flex items-center gap-1.5">
+									<h3 class="font-display font-semibold text-sm text-white">
+										Kamar 1
+									</h3>
+									<span
+										class="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-slate-400"
+										>V1 • D16</span
+									>
+								</div>
+								<p class="text-xs text-slate-400">1x Lampu Putih 5V</p>
+							</div>
+						</div>
+						<label class="relative inline-flex items-center cursor-pointer">
+							<input
+								id="switch-V1"
+								type="checkbox"
+								class="sr-only peer manual-switch"
+								onchange="toggleLight('V1', this.checked)"
+							/>
+							<div
+								class="w-11 h-6 bg-slate-800 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400 border border-white/10"
+							></div>
+						</label>
+					</div>
+
+					<!-- V2: KAMAR 2 -->
+					<div
+						id="card-V2"
+						class="glass-card-hover rounded-xl bg-slate-950/60 border border-white/10 p-4 flex items-center justify-between"
+					>
+						<div class="flex items-center gap-3">
+							<div
+								id="icon-box-V2"
+								class="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 transition-all"
+							>
+								<i class="bi bi-lamp-fill text-xl"></i>
+							</div>
+							<div>
+								<div class="flex items-center gap-1.5">
+									<h3 class="font-display font-semibold text-sm text-white">
+										Kamar 2
+									</h3>
+									<span
+										class="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-slate-400"
+										>V2 • D17</span
+									>
+								</div>
+								<p class="text-xs text-slate-400">1x Lampu Putih 5V</p>
+							</div>
+						</div>
+						<label class="relative inline-flex items-center cursor-pointer">
+							<input
+								id="switch-V2"
+								type="checkbox"
+								class="sr-only peer manual-switch"
+								onchange="toggleLight('V2', this.checked)"
+							/>
+							<div
+								class="w-11 h-6 bg-slate-800 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400 border border-white/10"
+							></div>
+						</label>
+					</div>
+
+					<!-- V3: DAPUR -->
+					<div
+						id="card-V3"
+						class="glass-card-hover rounded-xl bg-slate-950/60 border border-white/10 p-4 flex items-center justify-between"
+					>
+						<div class="flex items-center gap-3">
+							<div
+								id="icon-box-V3"
+								class="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 transition-all"
+							>
+								<i class="bi bi-lightbulb-fill text-xl"></i>
+							</div>
+							<div>
+								<div class="flex items-center gap-1.5">
+									<h3 class="font-display font-semibold text-sm text-white">
+										Dapur
+									</h3>
+									<span
+										class="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-slate-400"
+										>V3 • D18</span
+									>
+								</div>
+								<p class="text-xs text-slate-400">1x Lampu Putih 5V</p>
+							</div>
+						</div>
+						<label class="relative inline-flex items-center cursor-pointer">
+							<input
+								id="switch-V3"
+								type="checkbox"
+								class="sr-only peer manual-switch"
+								onchange="toggleLight('V3', this.checked)"
+							/>
+							<div
+								class="w-11 h-6 bg-slate-800 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400 border border-white/10"
+							></div>
+						</label>
+					</div>
+
+					<!-- V4: RUANG TAMU -->
+					<div
+						id="card-V4"
+						class="glass-card-hover rounded-xl bg-slate-950/60 border border-white/10 p-4 flex items-center justify-between"
+					>
+						<div class="flex items-center gap-3">
+							<div
+								id="icon-box-V4"
+								class="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 transition-all"
+							>
+								<i class="bi bi-lightbulb-fill text-xl"></i>
+							</div>
+							<div>
+								<div class="flex items-center gap-1.5">
+									<h3 class="font-display font-semibold text-sm text-white">
+										Ruang Tamu
+									</h3>
+									<span
+										class="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-slate-400"
+										>V4 • D19</span
+									>
+								</div>
+								<p class="text-xs text-slate-400">1x Lampu Putih 5V</p>
+							</div>
+						</div>
+						<label class="relative inline-flex items-center cursor-pointer">
+							<input
+								id="switch-V4"
+								type="checkbox"
+								class="sr-only peer manual-switch"
+								onchange="toggleLight('V4', this.checked)"
+							/>
+							<div
+								class="w-11 h-6 bg-slate-800 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400 border border-white/10"
+							></div>
+						</label>
+					</div>
+
+					<!-- V5: GARASI (2 LAMPU PUTIH) -->
+					<div
+						id="card-V5"
+						class="glass-card-hover rounded-xl bg-slate-950/60 border border-white/10 p-4 flex items-center justify-between"
+					>
+						<div class="flex items-center gap-3">
+							<div
+								id="icon-box-V5"
+								class="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 transition-all"
+							>
+								<i class="bi bi-car-front-fill text-xl"></i>
+							</div>
+							<div>
+								<div class="flex items-center gap-1.5">
+									<h3 class="font-display font-semibold text-sm text-white">
+										Garasi
+									</h3>
+									<span
+										class="text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-slate-400"
+										>V5 • D21 &amp; D22</span
+									>
+								</div>
+								<p class="text-xs text-slate-400">2x Lampu Putih 5V</p>
+							</div>
+						</div>
+						<label class="relative inline-flex items-center cursor-pointer">
+							<input
+								id="switch-V5"
+								type="checkbox"
+								class="sr-only peer manual-switch"
+								onchange="toggleLight('V5', this.checked)"
+							/>
+							<div
+								class="w-11 h-6 bg-slate-800 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400 border border-white/10"
+							></div>
+						</label>
+					</div>
+
+					<!-- V10: LAMPU RGB (RUANG TAMU & GARASI - INDEPENDEN DARI LDR) -->
+					<div
+						id="card-V10"
+						class="glass-card-hover rounded-xl bg-gradient-to-br from-slate-950/80 via-indigo-950/30 to-fuchsia-950/30 border border-cyan-400/25 p-4 flex items-center justify-between"
+					>
+						<div class="flex items-center gap-3">
+							<div
+								id="icon-box-V10"
+								class="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 transition-all"
+							>
+								<i class="bi bi-stars text-xl"></i>
+							</div>
+							<div>
+								<div class="flex items-center gap-1.5">
+									<h3 class="font-display font-semibold text-sm text-white">
+										Ambient RGB
+									</h3>
+									<span
+										class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-400/30"
+										>V10 • D23 &amp; D4</span
+									>
+								</div>
+								<p class="text-xs text-slate-400">
+									Ruang Tamu &amp; Garasi (1 State)
+								</p>
+							</div>
+						</div>
+						<label class="relative inline-flex items-center cursor-pointer">
+							<input
+								id="switch-V10"
+								type="checkbox"
+								class="sr-only peer"
+								onchange="toggleRGB(this.checked)"
+							/>
+							<div
+								class="w-11 h-6 bg-slate-800 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-cyan-400 peer-checked:to-fuchsia-500 border border-white/10"
+							></div>
+						</label>
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<!-- FOOTER -->
+		<footer
+			class="border-t border-white/10 py-4 px-4 sm:px-6 text-center text-xs text-slate-500"
+		>
+			AETHER Smart Home IoT Blueprint • ESP32 Expansion Board + Blynk Cloud REST
+			API (`V0`–`V10`)
+		</footer>
+
+		<!-- MODAL KONFIGURASI BLYNK API -->
+		<div
+			id="config-modal"
+			class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+		>
+			<div
+				class="glass-card border border-cyan-400/30 rounded-2xl max-w-md w-full p-6 relative animate-[fadeIn_0.2s_ease-out]"
+			>
+				<div class="flex items-center justify-between mb-4">
+					<div class="flex items-center gap-2.5">
+						<div
+							class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-cyan-400"
+						>
+							<i class="bi bi-cloud-check-fill text-lg"></i>
+						</div>
+						<div>
+							<h3 class="font-display font-bold text-base text-white">
+								Koneksi Blynk Cloud
+							</h3>
+							<p class="text-xs text-slate-400">
+								Hubungkan dashboard langsung ke ESP32
+							</p>
+						</div>
+					</div>
+					<button
+						onclick="closeConfigModal()"
+						class="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-white/10"
+					>
+						<i class="bi bi-x-lg"></i>
+					</button>
+				</div>
+
+				<div class="space-y-4">
+					<div>
+						<label class="block text-xs font-medium text-slate-300 mb-1.5"
+							>Blynk Auth Token</label
+						>
+						<input
+							id="input-token"
+							type="text"
+							placeholder="Contoh: xYz123AbC456..."
+							class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 focus:border-cyan-400 focus:outline-none text-sm text-white placeholder-slate-600 font-mono"
+						/>
+						<p class="text-[11px] text-slate-500 mt-1">
+							Kosongkan jika ingin menjalankan
+							<strong>Mode Simulasi Demo</strong> offline.
+						</p>
+					</div>
+
+					<div>
+						<label class="block text-xs font-medium text-slate-300 mb-1.5"
+							>Server Region Blynk</label
+						>
+						<select
+							id="input-server"
+							class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 focus:border-cyan-400 focus:outline-none text-sm text-white"
+						>
+							<option value="sgp1.blynk.cloud">
+								Asia / Indonesia (sgp1.blynk.cloud)
+							</option>
+							<option value="blynk.cloud">Global Auto (blynk.cloud)</option>
+							<option value="ny3.blynk.cloud">America (ny3.blynk.cloud)</option>
+							<option value="fra1.blynk.cloud">
+								Europe (fra1.blynk.cloud)
+							</option>
+						</select>
+					</div>
+
+					<div class="pt-2 flex items-center justify-end gap-2.5">
+						<button
+							onclick="clearBlynkConfig()"
+							class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 text-xs font-medium border border-white/10 transition"
+						>
+							Reset ke Demo
+						</button>
+						<button
+							onclick="saveBlynkConfig()"
+							class="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-semibold text-xs sm:text-sm shadow-[0_0_15px_rgba(0,240,255,0.3)] transition"
+						>
+							Simpan &amp; Hubungkan
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- JAVASCRIPT LOGIC -->
+		<script>
+			// =========================================================
+			// STATE APLIKASI (SINKRON DENGAN V0 - V10 ESP32)
+			// =========================================================
+			const state = {
+				token: localStorage.getItem("blynk_token") || "",
+				server: localStorage.getItem("blynk_server") || "sgp1.blynk.cloud",
+				isOnline: false,
+				audioEnabled: true,
+
+				// Virtual Pins
+				V0: 0, // Mode Auto LDR (0 = Manual, 1 = Auto LDR)
+				V1: 0, // Lampu Kamar 1
+				V2: 0, // Lampu Kamar 2
+				V3: 0, // Lampu Dapur
+				V4: 0, // Lampu Ruang Tamu
+				V5: 0, // Lampu Garasi (2x)
+				V6: 28.5, // Suhu Dapur (°C)
+				V7: 62.0, // Kelembaban Dapur (%)
+				V8: 35, // Batas Suhu Alarm (°C)
+				V9: 0, // Tombol Bel Rumah
+				V10: 0, // Lampu RGB (Ruang Tamu & Garasi)
+
+				// Simulasi LDR Kamar 1 (untuk demo saat offline / visual)
+				simIsDark: false,
+				alarmPlaying: false,
+				lastAlarmBeep: 0,
+			};
+
+			let pollInterval = null;
+			let audioCtx = null;
+
+			// =========================================================
+			// WEB AUDIO API (EFEK SUARA BEL DING-DONG & SIRINE ALARM)
+			// =========================================================
+			function initAudio() {
+				if (!audioCtx) {
+					const AudioContext = window.AudioContext || window.webkitAudioContext;
+					audioCtx = new AudioContext();
+				}
+				if (audioCtx.state === "suspended") {
+					audioCtx.resume();
+				}
+			}
+
+			function toggleAudio() {
+				state.audioEnabled = !state.audioEnabled;
+				const icon = document.getElementById("icon-audio");
+				icon.className = state.audioEnabled
+					? "bi bi-volume-up-fill text-base text-cyan-400"
+					: "bi bi-volume-mute-fill text-base text-slate-500";
+				showToast(
+					state.audioEnabled ? "Audio web aktif" : "Audio web dibisukan",
+					"info",
+				);
+			}
+
+			function playDingDongSound() {
+				if (!state.audioEnabled) return;
+				try {
+					initAudio();
+					const now = audioCtx.currentTime;
+
+					// Nada DING (C6 - 1046 Hz)
+					const osc1 = audioCtx.createOscillator();
+					const gain1 = audioCtx.createGain();
+					osc1.type = "sine";
+					osc1.frequency.setValueAtTime(1046.5, now);
+					gain1.gain.setValueAtTime(0.25, now);
+					gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+					osc1.connect(gain1);
+					gain1.connect(audioCtx.destination);
+					osc1.start(now);
+					osc1.stop(now + 0.45);
+
+					// Nada DONG (G5 - 784 Hz)
+					const osc2 = audioCtx.createOscillator();
+					const gain2 = audioCtx.createGain();
+					osc2.type = "sine";
+					osc2.frequency.setValueAtTime(783.99, now + 0.32);
+					gain2.gain.setValueAtTime(0.25, now + 0.32);
+					gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+					osc2.connect(gain2);
+					gain2.connect(audioCtx.destination);
+					osc2.start(now + 0.32);
+					osc2.stop(now + 0.95);
+				} catch (e) {
+					console.warn("Audio blocked:", e);
+				}
+			}
+
+			function playAlarmBeep() {
+				if (!state.audioEnabled) return;
+				try {
+					initAudio();
+					const now = audioCtx.currentTime;
+					const osc = audioCtx.createOscillator();
+					const gain = audioCtx.createGain();
+					osc.type = "square";
+					osc.frequency.setValueAtTime(2200, now);
+					gain.gain.setValueAtTime(0.08, now);
+					gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+					osc.connect(gain);
+					gain.connect(audioCtx.destination);
+					osc.start(now);
+					osc.stop(now + 0.14);
+				} catch (e) {}
+			}
+
+			// =========================================================
+			// NOTIFIKASI TOAST
+			// =========================================================
+			function showToast(message, type = "info") {
+				const container = document.getElementById("toast-container");
+				const toast = document.createElement("div");
+
+				const colors = {
+					info: "border-cyan-400/40 bg-slate-900/95 text-cyan-200",
+					success: "border-emerald-400/40 bg-slate-900/95 text-emerald-200",
+					warn: "border-amber-400/40 bg-slate-900/95 text-amber-200",
+					danger: "border-rose-500/50 bg-slate-900/95 text-rose-200",
+				};
+
+				const icons = {
+					info: "bi-info-circle-fill text-cyan-400",
+					success: "bi-check-circle-fill text-emerald-400",
+					warn: "bi-exclamation-triangle-fill text-amber-400",
+					danger: "bi-bell-fill text-rose-400",
+				};
+
+				toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-xs font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+				toast.innerHTML = `<i class="bi ${icons[type] || icons.info} text-sm"></i><span>${message}</span>`;
+
+				container.appendChild(toast);
+				setTimeout(() => {
+					toast.style.opacity = "0";
+					toast.style.transform = "translateY(8px)";
+					setTimeout(() => toast.remove(), 300);
+				}, 2800);
+			}
+
+			// =========================================================
+			// BLYNK CLOUD REST API INTEGRATION
+			// =========================================================
+			async function blynkWrite(pin, value) {
+				if (!state.token) return false;
+				try {
+					const url = `https://${state.server}/external/api/update?token=${encodeURIComponent(state.token)}&${pin}=${encodeURIComponent(value)}`;
+					const res = await fetch(url);
+					return res.ok;
+				} catch (err) {
+					console.error(`Gagal update ${pin}:`, err);
+					return false;
+				}
+			}
+
+			async function fetchBlynkState() {
+				if (!state.token) {
+					updateConnectionBadge("demo");
+					return;
+				}
+
+				try {
+					// Ambil status semua pin V0 - V10 sekaligus
+					const url = `https://${state.server}/external/api/get?token=${encodeURIComponent(state.token)}&V0&V1&V2&V3&V4&V5&V6&V7&V8&V10`;
+					const res = await fetch(url);
+					if (!res.ok)
+						throw new Error("Token tidak valid / server tidak merespons");
+					const data = await res.json();
+
+					// Cek status hardware ESP32 online/offline
+					const hwRes = await fetch(
+						`https://${state.server}/external/api/isHardwareConnected?token=${encodeURIComponent(state.token)}`,
+					);
+					const hwConnected = hwRes.ok ? await hwRes.json() : false;
+
+					state.V0 = Number(data.V0 ?? state.V0);
+					state.V1 = Number(data.V1 ?? state.V1);
+					state.V2 = Number(data.V2 ?? state.V2);
+					state.V3 = Number(data.V3 ?? state.V3);
+					state.V4 = Number(data.V4 ?? state.V4);
+					state.V5 = Number(data.V5 ?? state.V5);
+					state.V6 = Number(data.V6 ?? state.V6);
+					state.V7 = Number(data.V7 ?? state.V7);
+					state.V8 = Number(data.V8 ?? state.V8);
+					state.V10 = Number(data.V10 ?? state.V10);
+
+					state.isOnline = Boolean(hwConnected);
+					updateConnectionBadge(state.isOnline ? "online" : "offline");
+					renderDashboard();
+				} catch (err) {
+					state.isOnline = false;
+					updateConnectionBadge("offline");
+				}
+			}
+
+			function updateConnectionBadge(mode) {
+				const badge = document.getElementById("connection-badge");
+				const dot = document.getElementById("connection-dot");
+				const text = document.getElementById("connection-text");
+
+				if (mode === "online") {
+					badge.className =
+						"flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-medium";
+					dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-ping";
+					text.textContent = "ESP32 Online";
+				} else if (mode === "offline") {
+					badge.className =
+						"flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-300 text-xs font-medium";
+					dot.className = "w-2 h-2 rounded-full bg-rose-400";
+					text.textContent = "ESP32 Offline";
+				} else {
+					badge.className =
+						"flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-300 text-xs font-medium";
+					dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+					text.textContent = "Demo Mode";
+				}
+			}
+
+			// =========================================================
+			// HANDLER INTERAKSI PENGGUNA
+			// =========================================================
+			async function toggleAutoLDR(isAuto) {
+				state.V0 = isAuto ? 1 : 0;
+				renderDashboard();
+				await blynkWrite("V0", state.V0);
+				showToast(
+					isAuto
+						? "Mode 2 Aktif: Lampu mengikuti sensor LDR Kamar 1"
+						: "Mode 1 Aktif: Kontrol Manual per ruangan",
+					"info",
+				);
+			}
+
+			function toggleSimLDR() {
+				state.simIsDark = !state.simIsDark;
+				if (state.V0 === 0) {
+					showToast(
+						'Aktifkan "Mode Auto LDR (V0)" agar tutup atap memicu semua lampu!',
+						"warn",
+					);
+				} else {
+					showToast(
+						state.simIsDark
+							? "Kamar 1 Ditutup (Gelap) → Semua lampu menyala"
+							: "Kamar 1 Dibuka (Terang) → Semua lampu mati",
+						"success",
+					);
+				}
+				renderDashboard();
+			}
+
+			async function toggleLight(pin, isOn) {
+				if (state.V0 === 1) {
+					showToast(
+						"Matikan Mode Auto LDR (V0) dulu untuk kontrol manual",
+						"warn",
+					);
+					renderDashboard();
+					return;
+				}
+				state[pin] = isOn ? 1 : 0;
+				renderDashboard();
+				await blynkWrite(pin, state[pin]);
+			}
+
+			function handleRoomClick(pin) {
+				if (state.V0 === 1) {
+					showToast("Sedang dalam Mode Auto LDR (V0)", "warn");
+					return;
+				}
+				const nextVal = state[pin] === 1 ? 0 : 1;
+				toggleLight(pin, nextVal === 1);
+			}
+
+			async function toggleRGB(isOn) {
+				state.V10 = isOn ? 1 : 0;
+				renderDashboard();
+				await blynkWrite("V10", state.V10);
+				showToast(
+					isOn ? "Lampu RGB Ruang Tamu & Garasi ON" : "Lampu RGB OFF",
+					"info",
+				);
+			}
+
+			function onThresholdInput(val) {
+				state.V8 = Number(val);
+				document.getElementById("val-threshold").textContent = state.V8;
+				renderDashboard();
+			}
+
+			async function onThresholdCommit(val) {
+				state.V8 = Number(val);
+				await blynkWrite("V8", state.V8);
+				showToast(`Batas suhu alarm diatur ke ${state.V8}°C`, "info");
+			}
+
+			function adjustDemoTemp(delta) {
+				state.V6 = Math.max(
+					15,
+					Math.min(55, Number((state.V6 + delta).toFixed(1))),
+				);
+				renderDashboard();
+			}
+
+			async function triggerDoorbell() {
+				playDingDongSound();
+				const buzzerBox = document.getElementById("map-buzzer-box");
+				const buzzerStatus = document.getElementById("map-buzzer-status");
+				const buzzerIconWrap = document.getElementById("map-buzzer-icon-wrap");
+
+				buzzerBox.classList.add("border-cyan-400", "bg-cyan-500/20");
+				buzzerIconWrap.classList.add("bg-cyan-400", "text-slate-950");
+				buzzerStatus.textContent = "DING-DONG!";
+				buzzerStatus.className = "text-[10px] font-bold text-cyan-300";
+
+				showToast("Bel rumah dibunyikan (V9 → Ding-Dong)", "success");
+
+				if (state.token) {
+					await blynkWrite("V9", 1);
+					setTimeout(() => blynkWrite("V9", 0), 800);
+				}
+
+				setTimeout(() => {
+					renderDashboard();
+				}, 1100);
+			}
+
+			async function runPingTest() {
+				showToast("Menjalankan Ping Test ke V0 – V10...", "info");
+				playDingDongSound();
+
+				if (state.token) {
+					await fetchBlynkState();
+					showToast(
+						state.isOnline
+							? "Ping Sukses! ESP32 merespons di Blynk Cloud"
+							: "Ping Terkirim, namun ESP32 sedang Offline",
+						state.isOnline ? "success" : "warn",
+					);
+				} else {
+					// Visual flash di Demo Mode
+					const prevRGB = state.V10;
+					state.V10 = 1;
+					renderDashboard();
+					setTimeout(() => {
+						state.V10 = prevRGB;
+						renderDashboard();
+						showToast("Ping Test Demo Selesai (V0–V10 responsif)", "success");
+					}, 900);
+				}
+			}
+
+			// =========================================================
+			// RENDER & SINKRONISASI VISUAL DASHBOARD
+			// =========================================================
+			function renderDashboard() {
+				const isAuto = state.V0 === 1;
+				document.getElementById("switch-v0").checked = isAuto;
+				document.getElementById("mode-desc").textContent = isAuto
+					? "Mode 2: Otomatis Sensor LDR (Kamar 1)"
+					: "Mode 1: Kontrol Manual";
+
+				// Status LDR Kamar 1
+				const ldrIcon = document.getElementById("ldr-status-icon");
+				const ldrLabel = document.getElementById("ldr-status-label");
+				const btnSimLdr = document.getElementById("btn-sim-ldr");
+
+				if (state.simIsDark) {
+					ldrIcon.className = "bi bi-moon-stars-fill text-indigo-400";
+					ldrLabel.textContent = "Gelap";
+					btnSimLdr.textContent = "Buka Atap";
+				} else {
+					ldrIcon.className = "bi bi-sun-fill text-amber-400";
+					ldrLabel.textContent = "Terang";
+					btnSimLdr.textContent = "Tutup Atap";
+				}
+
+				// Tentukan status efektif masing-masing lampu putih
+				const effectiveLights = {
+					V1: isAuto ? (state.simIsDark ? 1 : 0) : state.V1,
+					V2: isAuto ? (state.simIsDark ? 1 : 0) : state.V2,
+					V3: isAuto ? (state.simIsDark ? 1 : 0) : state.V3,
+					V4: isAuto ? (state.simIsDark ? 1 : 0) : state.V4,
+					V5: isAuto ? (state.simIsDark ? 1 : 0) : state.V5,
+				};
+
+				// Update Kartu Saklar Manual
+				["V1", "V2", "V3", "V4", "V5"].forEach((pin) => {
+					const isOn = effectiveLights[pin] === 1;
+					const sw = document.getElementById(`switch-${pin}`);
+					const card = document.getElementById(`card-${pin}`);
+					const iconBox = document.getElementById(`icon-box-${pin}`);
+
+					sw.checked = isOn;
+					sw.disabled = isAuto;
+
+					if (isAuto) {
+						card.classList.add("opacity-75");
+					} else {
+						card.classList.remove("opacity-75");
+					}
+
+					if (isOn) {
+						card.classList.add("border-amber-400/50", "bg-amber-500/10");
+						iconBox.className =
+							"w-11 h-11 rounded-xl bg-amber-400/20 border border-amber-300/50 flex items-center justify-center text-amber-300 shadow-[0_0_15px_rgba(251,191,36,0.35)] transition-all";
+					} else {
+						card.classList.remove("border-amber-400/50", "bg-amber-500/10");
+						iconBox.className =
+							"w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 transition-all";
+					}
+				});
+
+				// Update Kartu RGB (V10)
+				const rgbOn = state.V10 === 1;
+				document.getElementById("switch-V10").checked = rgbOn;
+				const cardV10 = document.getElementById("card-V10");
+				const iconV10 = document.getElementById("icon-box-V10");
+				if (rgbOn) {
+					cardV10.classList.add("rgb-active");
+					iconV10.className =
+						"w-11 h-11 rounded-xl bg-cyan-500/20 border border-cyan-400/50 flex items-center justify-center rgb-icon-active transition-all";
+				} else {
+					cardV10.classList.remove("rgb-active");
+					iconV10.className =
+						"w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 transition-all";
+				}
+
+				// Update Visual Denah 2D
+				updateRoomMapVisual("kamar1", effectiveLights.V1 === 1, false);
+				updateRoomMapVisual("kamar2", effectiveLights.V2 === 1, false);
+				updateRoomMapVisual("dapur", effectiveLights.V3 === 1, false);
+				updateRoomMapVisual("tamu", effectiveLights.V4 === 1, rgbOn);
+				updateRoomMapVisual("garasi", effectiveLights.V5 === 1, rgbOn);
+
+				// Update Telemetry DHT11 & Alarm Suhu Panas
+				document.getElementById("val-temp").textContent = state.V6.toFixed(1);
+				document.getElementById("map-temp-badge").textContent =
+					`${state.V6.toFixed(1)}°C`;
+				document.getElementById("val-hum").textContent = state.V7.toFixed(1);
+				document.getElementById("bar-hum").style.width =
+					`${Math.min(100, Math.max(0, state.V7))}%`;
+				document.getElementById("val-threshold").textContent = state.V8;
+				document.getElementById("slider-threshold").value = state.V8;
+
+				const isOverheat = state.V6 >= state.V8;
+				const climateCard = document.getElementById("climate-card");
+				const tempPill = document.getElementById("temp-status-pill");
+				const buzzerBox = document.getElementById("map-buzzer-box");
+				const buzzerIconWrap = document.getElementById("map-buzzer-icon-wrap");
+				const buzzerStatus = document.getElementById("map-buzzer-status");
+
+				if (isOverheat) {
+					climateCard.classList.add("alarm-active");
+					tempPill.className =
+						"px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/25 text-rose-200 border border-rose-500 animate-pulse";
+					tempPill.textContent = "PERINGATAN PANAS!";
+
+					buzzerBox.className =
+						"mt-3 p-2 rounded-lg bg-rose-500/25 border border-rose-500 flex items-center gap-2 transition-all animate-pulse";
+					buzzerIconWrap.className =
+						"w-7 h-7 rounded-lg bg-rose-500 flex items-center justify-center text-white";
+					buzzerStatus.textContent = "SIRINE SUHU!";
+					buzzerStatus.className = "text-[10px] font-bold text-rose-200";
+					state.alarmPlaying = true;
+				} else {
+					climateCard.classList.remove("alarm-active");
+					tempPill.className =
+						"px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30";
+					tempPill.textContent = "Suhu Normal";
+
+					buzzerBox.className =
+						"mt-3 p-2 rounded-lg bg-slate-900/90 border border-white/10 flex items-center gap-2 transition-all";
+					buzzerIconWrap.className =
+						"w-7 h-7 rounded-lg bg-white/5 flex items-center justify-center text-slate-400";
+					buzzerStatus.textContent = "Standby";
+					buzzerStatus.className = "text-[10px] text-slate-400";
+					state.alarmPlaying = false;
+				}
+			}
+
+			function updateRoomMapVisual(roomKey, whiteOn, rgbOn) {
+				const box = document.getElementById(`map-${roomKey}`);
+				if (whiteOn) box.classList.add("room-lit");
+				else box.classList.remove("room-lit");
+
+				if (rgbOn) box.classList.add("rgb-active");
+				else box.classList.remove("rgb-active");
+
+				if (roomKey === "garasi") {
+					const g1 = document.getElementById("map-icon-garasi1");
+					const g2 = document.getElementById("map-icon-garasi2");
+					const cls = whiteOn
+						? "bi bi-lightbulb-fill text-base text-amber-300 drop-shadow-[0_0_8px_rgba(253,224,71,0.9)]"
+						: "bi bi-lightbulb text-base text-slate-500";
+					g1.className = cls;
+					g2.className = cls;
+				} else {
+					const icon = document.getElementById(`map-icon-${roomKey}`);
+					if (icon) {
+						icon.className = whiteOn
+							? "bi bi-lightbulb-fill text-lg text-amber-300 drop-shadow-[0_0_8px_rgba(253,224,71,0.9)] transition-colors"
+							: "bi bi-lightbulb text-lg text-slate-500 transition-colors";
+					}
+				}
+
+				if (roomKey === "tamu" || roomKey === "garasi") {
+					const rgbIcon = document.getElementById(`map-rgb-${roomKey}`);
+					if (rgbIcon) {
+						rgbIcon.className = rgbOn
+							? "bi bi-stars text-base rgb-icon-active"
+							: "bi bi-stars text-base text-slate-600";
+					}
+				}
+
+				const stateLabel = document.getElementById(`map-state-${roomKey}`);
+				if (stateLabel) {
+					stateLabel.textContent = whiteOn ? "ON" : "OFF";
+					stateLabel.className = whiteOn
+						? "font-bold text-amber-300"
+						: "font-semibold text-slate-500";
+				}
+			}
+
+			// =========================================================
+			// MODAL PENGATURAN BLYNK TOKEN
+			// =========================================================
+			function openConfigModal() {
+				document.getElementById("input-token").value = state.token;
+				document.getElementById("input-server").value = state.server;
+				const modal = document.getElementById("config-modal");
+				modal.classList.remove("hidden");
+				modal.classList.add("flex");
+			}
+
+			function closeConfigModal() {
+				const modal = document.getElementById("config-modal");
+				modal.classList.add("hidden");
+				modal.classList.remove("flex");
+			}
+
+			function saveBlynkConfig() {
+				state.token = document.getElementById("input-token").value.trim();
+				state.server = document.getElementById("input-server").value;
+
+				localStorage.setItem("blynk_token", state.token);
+				localStorage.setItem("blynk_server", state.server);
+
+				closeConfigModal();
+				startPolling();
+				showToast(
+					state.token
+						? "Token disimpan, menghubungkan ke Blynk Cloud..."
+						: "Beralih ke Mode Simulasi Demo",
+					"info",
+				);
+			}
+
+			function clearBlynkConfig() {
+				state.token = "";
+				localStorage.removeItem("blynk_token");
+				document.getElementById("input-token").value = "";
+				closeConfigModal();
+				startPolling();
+				showToast("Kembali ke Mode Simulasi Demo Offline", "info");
+			}
+
+			function startPolling() {
+				if (pollInterval) clearInterval(pollInterval);
+				if (state.token) {
+					fetchBlynkState();
+					pollInterval = setInterval(fetchBlynkState, 2000);
+				} else {
+					updateConnectionBadge("demo");
+					renderDashboard();
+				}
+			}
+
+			// Loop audio sirine jika suhu melewati batas
+			setInterval(() => {
+				if (state.alarmPlaying) {
+					playAlarmBeep();
+				}
+			}, 650);
+
+			// Inisialisasi Awal
+			window.addEventListener("DOMContentLoaded", () => {
+				renderDashboard();
+				startPolling();
+			});
+		</script>
+	</body>
+</html>
