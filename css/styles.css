@@ -1,0 +1,337 @@
+/* ==========================================================================
+   AURA HOME — Architectural Tactile Smart Home Stylesheet
+   ========================================================================== */
+
+:root {
+	--bg-canvas: #f3f1ec;
+	--bg-surface: #ffffff;
+	--bg-subtle: #f8f7f3;
+	--border-hairline: #e2dfd7;
+	--border-strong: #cbc6bc;
+	--ink-primary: #18181b;
+	--ink-secondary: #52525b;
+	--ink-muted: #8a8882;
+	--accent-warm: #d97706;
+	--accent-warm-soft: #fef3c7;
+	--accent-cobalt: #2563eb;
+	--accent-sage: #15803d;
+	--accent-alert: #dc2626;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	background-color: var(--bg-canvas);
+	color: var(--ink-primary);
+	font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+	overflow-x: hidden;
+	-webkit-font-smoothing: antialiased;
+}
+
+.font-mono-num {
+	font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+	font-variant-numeric: tabular-nums;
+}
+
+/* Architectural Card Surface */
+.panel-surface {
+	background-color: var(--bg-surface);
+	border: 1px solid var(--border-hairline);
+	box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+}
+
+/* Blueprint Grid for Floorplan */
+.blueprint-grid {
+	background-color: #f9f8f4;
+	background-image: radial-gradient(#d8d4ca 1px, transparent 1px);
+	background-size: 16px 16px;
+}
+
+.blueprint-grid.night-mode {
+	background-color: #1c1e22;
+	background-image: radial-gradient(#32363e 1px, transparent 1px);
+	border-color: #2e323a;
+}
+
+/* Floorplan Room Tiles */
+.room-tile {
+	position: relative;
+	background-color: #ffffff;
+	border: 1.5px solid #d6d2c8;
+	transition:
+		background-color 0.25s ease,
+		border-color 0.25s ease,
+		box-shadow 0.25s ease,
+		transform 0.15s ease;
+}
+
+.room-tile:hover {
+	border-color: #a8a29e;
+	transform: translateY(-1px);
+}
+
+.room-tile:active {
+	transform: translateY(0);
+}
+
+/* Night mode unlit rooms inside blueprint */
+.night-mode .room-tile {
+	background-color: #25282e;
+	border-color: #3a3e47;
+	color: #e4e4e7;
+}
+
+.night-mode .room-tile:hover {
+	border-color: #525763;
+}
+
+.night-mode .room-tile .room-title {
+	color: #f4f4f5;
+}
+
+.night-mode .room-tile .room-meta {
+	color: #a1a1aa;
+}
+
+.night-mode .room-tile .room-divider {
+	border-color: #3a3e47;
+}
+
+/* Warm Tungsten Illumination State */
+.room-tile.room-illuminated {
+	background: linear-gradient(155deg, #fffbeb 0%, #fef3c7 100%) !important;
+	border-color: #d97706 !important;
+	box-shadow:
+		0 4px 16px -4px rgba(217, 119, 6, 0.22),
+		inset 0 0 0 1px rgba(245, 158, 11, 0.25);
+}
+
+.night-mode .room-tile.room-illuminated {
+	background: linear-gradient(155deg, #fef3c7 0%, #fde68a 100%) !important;
+	border-color: #f59e0b !important;
+	box-shadow: 0 0 24px rgba(245, 158, 11, 0.3);
+}
+
+.night-mode .room-tile.room-illuminated .room-title {
+	color: #18181b;
+}
+
+.night-mode .room-tile.room-illuminated .room-meta {
+	color: #78350f;
+}
+
+.night-mode .room-tile.room-illuminated .room-divider {
+	border-color: rgba(180, 83, 9, 0.2);
+}
+
+/* Subtle Prismatic Ambient RGB State */
+@keyframes ambientBorderCycle {
+	0% {
+		border-color: #0ea5e9;
+		box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.2), 0 6px 18px -6px rgba(14, 165, 233, 0.28);
+	}
+	33% {
+		border-color: #8b5cf6;
+		box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.2), 0 6px 18px -6px rgba(139, 92, 246, 0.28);
+	}
+	66% {
+		border-color: #ec4899;
+		box-shadow: 0 0 0 1px rgba(236, 72, 153, 0.2), 0 6px 18px -6px rgba(236, 72, 153, 0.28);
+	}
+	100% {
+		border-color: #0ea5e9;
+		box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.2), 0 6px 18px -6px rgba(14, 165, 233, 0.28);
+	}
+}
+
+.ambient-on {
+	animation: ambientBorderCycle 6s ease-in-out infinite;
+}
+
+@keyframes ambientColorCycle {
+	0% {
+		color: #0284c7;
+	}
+	33% {
+		color: #7c3aed;
+	}
+	66% {
+		color: #db2777;
+	}
+	100% {
+		color: #0284c7;
+	}
+}
+
+.ambient-icon-on {
+	animation: ambientColorCycle 6s ease-in-out infinite;
+}
+
+/* Safety Alert State */
+@keyframes safetyPulse {
+	0%,
+	100% {
+		border-color: #dc2626;
+		box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.15);
+	}
+	50% {
+		border-color: #ef4444;
+		box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.14);
+	}
+}
+
+.safety-alert-active {
+	background-color: #fef2f2 !important;
+	animation: safetyPulse 1.4s ease-in-out infinite;
+}
+
+/* Tactile Range Slider */
+input[type="range"].tactile-slider {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 100%;
+	height: 6px;
+	border-radius: 999px;
+	background: #e4e1d8;
+	outline: none;
+	cursor: pointer;
+}
+
+input[type="range"].tactile-slider::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: #18181b;
+	border: 2.5px solid #ffffff;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+	transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+input[type="range"].tactile-slider::-webkit-slider-thumb:hover {
+	transform: scale(1.12);
+	background: #2563eb;
+}
+
+input[type="range"].tactile-slider::-moz-range-thumb {
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: #18181b;
+	border: 2.5px solid #ffffff;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+	cursor: pointer;
+}
+
+/* Toast Animation */
+@keyframes toastIn {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.toast-item {
+	animation: toastIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ==========================================================================
+   DARK THEME (Architectural Matte Charcoal)
+   ========================================================================== */
+html.dark {
+	--bg-canvas: #111214;
+	--bg-surface: #181a1e;
+	--bg-subtle: #202328;
+	--border-hairline: #2a2d34;
+	--border-strong: #3a3e47;
+	--ink-primary: #f4f4f5;
+	--ink-secondary: #a1a1aa;
+	--ink-muted: #71717a;
+}
+
+html.dark body {
+	background-color: var(--bg-canvas);
+	color: var(--ink-primary);
+}
+
+html.dark header {
+	background-color: rgba(17, 18, 20, 0.9);
+	border-color: var(--border-hairline);
+}
+
+html.dark .panel-surface {
+	background-color: var(--bg-surface);
+	border-color: var(--border-hairline);
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .blueprint-grid {
+	background-color: #141619;
+	background-image: radial-gradient(#2a2d34 1px, transparent 1px);
+	border-color: var(--border-hairline);
+}
+
+html.dark .room-tile {
+	background-color: #1e2025;
+	border-color: #2f333b;
+}
+
+html.dark .room-tile:hover {
+	border-color: #4b505c;
+}
+
+html.dark .room-tile .room-title {
+	color: #f4f4f5;
+}
+
+html.dark .room-tile .room-meta {
+	color: #a1a1aa;
+}
+
+html.dark .room-tile .room-divider {
+	border-color: #2f333b;
+}
+
+html.dark .room-tile.room-illuminated {
+	background: linear-gradient(155deg, #422006 0%, #451a03 100%) !important;
+	border-color: #d97706 !important;
+	box-shadow:
+		0 4px 18px -4px rgba(217, 119, 6, 0.3),
+		inset 0 0 0 1px rgba(245, 158, 11, 0.25);
+}
+
+html.dark .room-tile.room-illuminated .room-title {
+	color: #fef3c7;
+}
+
+html.dark .room-tile.room-illuminated .room-meta {
+	color: #fcd34d;
+}
+
+html.dark .room-tile.room-illuminated .room-divider {
+	border-color: rgba(251, 191, 36, 0.2);
+}
+
+html.dark input[type="range"].tactile-slider {
+	background: #2a2d34;
+}
+
+html.dark input[type="range"].tactile-slider::-webkit-slider-thumb {
+	background: #f4f4f5;
+	border-color: #181a1e;
+}
+
+html.dark input[type="range"].tactile-slider::-webkit-slider-thumb:hover {
+	background: #3b82f6;
+}
+
+html.dark .safety-alert-active {
+	background-color: #2a1215 !important;
+}

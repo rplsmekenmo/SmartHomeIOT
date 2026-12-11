@@ -1,0 +1,927 @@
+<!doctype html>
+<html lang="id">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>SMARTNEST — Panel Kontrol Rumah Pintar</title>
+
+		<!-- Tailwind CSS -->
+		<script src="https://cdn.tailwindcss.com"></script>
+		<script>
+			tailwind.config = { darkMode: "class" };
+		</script>
+
+		<!-- Google Fonts: Inter & JetBrains Mono -->
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap"
+			rel="stylesheet"
+		/>
+
+		<!-- Lucide Icons -->
+		<script
+			defer
+			src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"
+		></script>
+
+		<!-- Custom Styles -->
+		<link rel="stylesheet" href="css/styles.css" />
+
+		<!-- Application Modules -->
+		<script defer src="js/config.js"></script>
+		<script defer src="js/audio.js"></script>
+		<script defer src="js/blynk.js"></script>
+		<script defer src="js/ui.js"></script>
+		<script defer src="js/app.js"></script>
+	</head>
+	<body
+		class="min-h-screen flex flex-col selection:bg-amber-200 selection:text-zinc-900"
+	>
+		<!-- Toast Notification Stack -->
+		<div
+			id="toast-container"
+			class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"
+		></div>
+
+		<!-- TOP HEADER BAR -->
+		<header
+			class="sticky top-0 z-40 bg-[#F3F1EC]/90 backdrop-blur-md border-b border-[#E2DFD7] px-4 sm:px-8 py-3.5"
+		>
+			<div
+				class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4"
+			>
+				<!-- Brand & Time -->
+				<div class="flex items-center gap-3.5">
+					<div
+						class="w-10 h-10 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 flex items-center justify-center shadow-sm"
+					>
+						<i data-lucide="home" class="w-5 h-5"></i>
+					</div>
+					<div>
+						<div class="flex items-center gap-2.5">
+							<span class="font-bold text-base tracking-tight text-zinc-900 dark:text-zinc-100"
+								>SMARTNEST</span
+							>
+							<span
+								id="header-clock"
+								class="font-mono-num text-xs font-medium text-zinc-600 dark:text-zinc-300 bg-white dark:bg-zinc-800 px-2 py-0.5 rounded border border-[#E2DFD7] dark:border-zinc-700"
+								>12:00</span
+							>
+						</div>
+						<p id="header-greeting" class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+							Selamat Datang di Rumah
+						</p>
+					</div>
+				</div>
+
+				<!-- Status & Quick Actions -->
+				<div class="flex items-center gap-2.5">
+					<div
+						id="home-status-pill"
+						class="flex items-center gap-2 px-3 py-1.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium transition-all"
+					>
+						<span
+							id="home-status-dot"
+							class="w-2 h-2 rounded-full bg-emerald-600"
+						></span>
+						<span id="home-status-text">Terhubung • Aman</span>
+					</div>
+
+					<button
+						id="btn-theme"
+						type="button"
+						onclick="AuraHome.toggleTheme()"
+						title="Ubah Tema Gelap / Terang"
+						class="w-9 h-9 rounded-md bg-white dark:bg-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-700 border border-[#E2DFD7] dark:border-zinc-700 flex items-center justify-center text-zinc-800 dark:text-zinc-200 transition shadow-xs"
+					>
+						<i id="theme-icon-dark" data-lucide="moon" class="w-4 h-4"></i>
+						<i
+							id="theme-icon-light"
+							data-lucide="sun"
+							class="w-4 h-4 hidden"
+						></i>
+					</button>
+
+					<button
+						id="btn-sound"
+						type="button"
+						onclick="AuraHome.toggleSound()"
+						title="Suara Notifikasi"
+						class="w-9 h-9 rounded-md bg-white dark:bg-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-700 border border-[#E2DFD7] dark:border-zinc-700 flex items-center justify-center text-zinc-800 dark:text-zinc-200 transition shadow-xs"
+					>
+						<i id="sound-icon-on" data-lucide="volume-2" class="w-4 h-4"></i>
+						<i
+							id="sound-icon-off"
+							data-lucide="volume-x"
+							class="w-4 h-4 hidden"
+						></i>
+					</button>
+
+					<button
+						id="btn-doorbell"
+						type="button"
+						onclick="AuraHome.ringDoorbell()"
+						class="flex items-center gap-2 px-3.5 py-2 rounded-md bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-900 font-medium text-xs transition active:scale-[0.98] shadow-sm"
+					>
+						<i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
+						<span>Bel Pintu</span>
+					</button>
+				</div>
+			</div>
+		</header>
+
+		<!-- MAIN WORKSPACE -->
+		<main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-6 space-y-6">
+			<!-- TOP GRID: ARCHITECTURAL FLOORPLAN & KITCHEN CLIMATE -->
+			<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+				<!-- DENAH RUMAH PINTAR (7 Columns) -->
+				<section
+					class="lg:col-span-7 panel-surface rounded-xl p-5 sm:p-6 flex flex-col justify-between"
+				>
+					<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+						<div>
+							<h2 class="font-semibold text-base text-zinc-900 dark:text-zinc-100">
+								Denah Rumah Pintar
+							</h2>
+							<p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+								Klik ruangan pada denah untuk menyalakan atau mematikan lampu
+							</p>
+						</div>
+
+						<!-- Roof / Ambiance Segmented Control -->
+						<div
+							class="inline-flex items-center bg-[#EFECE5] dark:bg-zinc-800/80 p-1 rounded-lg border border-[#E2DFD7] dark:border-zinc-700"
+						>
+							<button
+								id="btn-day"
+								type="button"
+								onclick="AuraHome.setAmbiance(false)"
+								class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-zinc-900 shadow-sm border border-[#E2DFD7] transition"
+							>
+								<i data-lucide="sun" class="w-3.5 h-3.5 text-amber-600"></i>
+								<span>Atap Terbuka</span>
+							</button>
+							<button
+								id="btn-night"
+								type="button"
+								onclick="AuraHome.setAmbiance(true)"
+								class="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-zinc-600 hover:text-zinc-900 transition"
+							>
+								<i data-lucide="moon" class="w-3.5 h-3.5 text-blue-600"></i>
+								<span>Tutup Atap</span>
+							</button>
+						</div>
+					</div>
+
+					<!-- ARCHITECTURAL BLUEPRINT CANVAS -->
+					<div
+						id="floorplan-canvas"
+						class="blueprint-grid border border-[#E2DFD7] rounded-xl p-4 sm:p-5 select-none transition-colors duration-300"
+					>
+						<div class="grid grid-cols-12 gap-3 items-end">
+							<!-- MAIN BUILDING (2 Stories) -->
+							<div class="col-span-12 sm:col-span-8 flex flex-col gap-2.5">
+								<!-- Roofline -->
+								<div
+									class="h-6 w-full relative flex items-center justify-center"
+								>
+									<svg
+										viewBox="0 0 400 28"
+										class="w-full h-full stroke-zinc-400/70 fill-none"
+										stroke-width="1.75"
+									>
+										<polyline points="4,26 200,3 396,26" />
+									</svg>
+								</div>
+
+								<!-- FLOOR 2: KAMAR 1 & KAMAR 2 -->
+								<div class="grid grid-cols-2 gap-2.5">
+									<!-- Kamar 1 -->
+									<div
+										id="room-kamar1"
+										onclick="AuraHome.toggleRoomFromMap('kamar1')"
+										class="room-tile cursor-pointer rounded-lg p-3.5 min-h-[124px] flex flex-col justify-between"
+									>
+										<div class="flex items-start justify-between gap-2">
+											<div>
+												<h3 class="room-title font-semibold text-sm text-zinc-900">
+													Kamar 1
+												</h3>
+												<p class="room-meta text-[11px] text-zinc-500">
+													Sensor Cahaya
+												</p>
+											</div>
+											<i
+												id="icon-map-kamar1"
+												data-lucide="lightbulb"
+												class="w-4 h-4 text-zinc-400 transition-colors"
+											></i>
+										</div>
+										<div
+											class="room-divider pt-2.5 border-t border-zinc-200/80 flex items-center justify-between"
+										>
+											<span
+												id="badge-ambiance"
+												class="inline-flex items-center gap-1 text-[11px] font-medium text-amber-600"
+											>
+												<i data-lucide="eye" class="w-3 h-3"></i>
+												<span id="badge-ambiance-text">Terang</span>
+											</span>
+											<span
+												id="label-map-kamar1"
+												class="font-mono-num text-[11px] font-medium text-zinc-400"
+												>OFF</span
+											>
+										</div>
+									</div>
+
+									<!-- Kamar 2 -->
+									<div
+										id="room-kamar2"
+										onclick="AuraHome.toggleRoomFromMap('kamar2')"
+										class="room-tile cursor-pointer rounded-lg p-3.5 min-h-[124px] flex flex-col justify-between"
+									>
+										<div class="flex items-start justify-between gap-2">
+											<div>
+												<h3 class="room-title font-semibold text-sm text-zinc-900">
+													Kamar 2
+												</h3>
+												<p class="room-meta text-[11px] text-zinc-500">
+													Kamar Tidur
+												</p>
+											</div>
+											<i
+												id="icon-map-kamar2"
+												data-lucide="lightbulb"
+												class="w-4 h-4 text-zinc-400 transition-colors"
+											></i>
+										</div>
+										<div
+											class="room-divider pt-2.5 border-t border-zinc-200/80 flex items-center justify-between"
+										>
+											<span class="room-meta text-[11px] text-zinc-500"
+												>Lampu Utama</span
+											>
+											<span
+												id="label-map-kamar2"
+												class="font-mono-num text-[11px] font-medium text-zinc-400"
+												>OFF</span
+											>
+										</div>
+									</div>
+								</div>
+
+								<!-- Floor Slab Divider -->
+								<div class="h-1 rounded-full bg-zinc-300/60"></div>
+
+								<!-- FLOOR 1: DAPUR & RUANG TAMU -->
+								<div class="grid grid-cols-2 gap-2.5">
+									<!-- Dapur -->
+									<div
+										id="room-dapur"
+										onclick="AuraHome.toggleRoomFromMap('dapur')"
+										class="room-tile cursor-pointer rounded-lg p-3.5 min-h-[124px] flex flex-col justify-between"
+									>
+										<div class="flex items-start justify-between gap-2">
+											<div>
+												<h3 class="room-title font-semibold text-sm text-zinc-900">
+													Dapur
+												</h3>
+												<p
+													id="map-temp-display"
+													class="font-mono-num text-[11px] text-zinc-500 font-medium"
+												>
+													28°C • Nyaman
+												</p>
+											</div>
+											<i
+												id="icon-map-dapur"
+												data-lucide="lightbulb"
+												class="w-4 h-4 text-zinc-400 transition-colors"
+											></i>
+										</div>
+										<div
+											class="room-divider pt-2.5 border-t border-zinc-200/80 flex items-center justify-between"
+										>
+											<span class="room-meta text-[11px] text-zinc-500"
+												>Lampu Dapur</span
+											>
+											<span
+												id="label-map-dapur"
+												class="font-mono-num text-[11px] font-medium text-zinc-400"
+												>OFF</span
+											>
+										</div>
+									</div>
+
+									<!-- Ruang Tamu -->
+									<div
+										id="room-tamu"
+										onclick="AuraHome.toggleRoomFromMap('tamu')"
+										class="room-tile cursor-pointer rounded-lg p-3.5 min-h-[124px] flex flex-col justify-between"
+									>
+										<div class="flex items-start justify-between gap-2">
+											<div>
+												<h3 class="room-title font-semibold text-sm text-zinc-900">
+													Ruang Tamu
+												</h3>
+												<p class="room-meta text-[11px] text-zinc-500">
+													Utama &amp; Ambient
+												</p>
+											</div>
+											<div class="flex items-center gap-1.5">
+												<i
+													id="icon-ambient-tamu"
+													data-lucide="sparkles"
+													class="w-4 h-4 text-zinc-300"
+												></i>
+												<i
+													id="icon-map-tamu"
+													data-lucide="lightbulb"
+													class="w-4 h-4 text-zinc-400 transition-colors"
+												></i>
+											</div>
+										</div>
+										<div
+											class="room-divider pt-2.5 border-t border-zinc-200/80 flex items-center justify-between"
+										>
+											<span class="room-meta text-[11px] text-zinc-500"
+												>Lampu Tamu</span
+											>
+											<span
+												id="label-map-tamu"
+												class="font-mono-num text-[11px] font-medium text-zinc-400"
+												>OFF</span
+											>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<!-- GARASI (Side Wing) -->
+							<div class="col-span-12 sm:col-span-4 flex flex-col gap-2">
+								<div class="h-5 w-full hidden sm:flex items-end">
+									<svg
+										viewBox="0 0 200 22"
+										class="w-full h-full stroke-zinc-400/70 fill-none"
+										stroke-width="1.75"
+									>
+										<line x1="2" y1="3" x2="198" y2="20" />
+									</svg>
+								</div>
+
+								<div
+									id="room-garasi"
+									onclick="AuraHome.toggleRoomFromMap('garasi')"
+									class="room-tile cursor-pointer rounded-lg p-3.5 min-h-[160px] sm:min-h-[262px] flex flex-col justify-between"
+								>
+									<div>
+										<div class="flex items-start justify-between gap-2">
+											<div>
+												<h3 class="room-title font-semibold text-sm text-zinc-900">
+													Garasi
+												</h3>
+												<p class="room-meta text-[11px] text-zinc-500">
+													2 Lampu &amp; Ambient
+												</p>
+											</div>
+											<div class="flex items-center gap-1">
+												<i
+													id="icon-ambient-garasi"
+													data-lucide="sparkles"
+													class="w-4 h-4 text-zinc-300"
+												></i>
+												<i
+													id="icon-map-garasi1"
+													data-lucide="lightbulb"
+													class="w-4 h-4 text-zinc-400"
+												></i>
+												<i
+													id="icon-map-garasi2"
+													data-lucide="lightbulb"
+													class="w-4 h-4 text-zinc-400"
+												></i>
+											</div>
+										</div>
+
+										<!-- Bell & Alarm Module -->
+										<div
+											id="bell-status-card"
+											class="mt-4 p-2.5 rounded-lg bg-[#F8F7F3] border border-[#E2DFD7] flex items-center gap-2.5 transition-all"
+										>
+											<div
+												id="bell-icon-circle"
+												class="w-8 h-8 rounded-md bg-white border border-[#E2DFD7] flex items-center justify-center text-zinc-500 shrink-0"
+											>
+												<i data-lucide="bell" class="w-4 h-4"></i>
+											</div>
+											<div class="min-w-0">
+												<p class="text-xs font-semibold text-zinc-800 dark:text-zinc-200 truncate">
+													Bel &amp; Alarm
+												</p>
+												<p
+													id="bell-status-text"
+													class="text-[11px] text-zinc-500 truncate"
+												>
+													Siaga
+												</p>
+											</div>
+										</div>
+									</div>
+
+									<div
+										class="room-divider pt-2.5 border-t border-zinc-200/80 flex items-center justify-between"
+									>
+										<span class="room-meta text-[11px] text-zinc-500"
+											>Lampu Garasi</span
+										>
+										<span
+											id="label-map-garasi"
+											class="font-mono-num text-[11px] font-medium text-zinc-400"
+											>OFF</span
+										>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</section>
+
+				<!-- IKLIM & KEAMANAN DAPUR (5 Columns) -->
+				<section class="lg:col-span-5 flex flex-col">
+					<div
+						id="safety-card"
+						class="panel-surface rounded-xl p-5 sm:p-6 flex-1 flex flex-col justify-between transition-all"
+					>
+						<div>
+							<div class="flex items-start justify-between gap-2 mb-5">
+								<div>
+									<h2 class="font-semibold text-base text-zinc-900 dark:text-zinc-100">
+										Iklim &amp; Keamanan Dapur
+									</h2>
+									<p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+										Pemantauan sensor suhu dan kelembaban
+									</p>
+								</div>
+								<span
+									id="comfort-badge"
+									class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200"
+								>
+									Nyaman
+								</span>
+							</div>
+
+							<!-- Sensor Readouts -->
+							<div class="grid grid-cols-2 gap-3 mb-4">
+								<div
+									class="rounded-lg bg-[#FAF9F5] dark:bg-zinc-800/60 border border-[#E2DFD7] dark:border-zinc-700 p-3.5"
+								>
+									<div
+										class="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 mb-1"
+									>
+										<span>Suhu Ruangan</span>
+										<i
+											data-lucide="thermometer"
+											class="w-4 h-4 text-amber-600"
+										></i>
+									</div>
+									<div class="flex items-baseline gap-1">
+										<span
+											id="text-temp"
+											class="font-mono-num font-bold text-3xl text-zinc-900 dark:text-zinc-100"
+											>28</span
+										>
+										<span class="font-mono-num text-sm font-medium text-zinc-500 dark:text-zinc-400"
+											>°C</span
+										>
+									</div>
+								</div>
+
+								<div
+									class="rounded-lg bg-[#FAF9F5] dark:bg-zinc-800/60 border border-[#E2DFD7] dark:border-zinc-700 p-3.5"
+								>
+									<div
+										class="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 mb-1"
+									>
+										<span>Kelembaban</span>
+										<i
+											data-lucide="droplets"
+											class="w-4 h-4 text-blue-600"
+										></i>
+									</div>
+									<div class="flex items-baseline gap-1">
+										<span
+											id="text-humidity"
+											class="font-mono-num font-bold text-3xl text-zinc-900 dark:text-zinc-100"
+											>62</span
+										>
+										<span class="font-mono-num text-sm font-medium text-zinc-500 dark:text-zinc-400"
+											>%</span
+										>
+									</div>
+								</div>
+							</div>
+
+							<!-- Thermal Gauge Bar -->
+							<div class="mb-5">
+								<div
+									class="relative h-2 w-full bg-[#EFECE5] dark:bg-zinc-800 rounded-full overflow-visible"
+								>
+									<div
+										id="temp-bar-fill"
+										class="h-full rounded-full bg-zinc-900 transition-all duration-200"
+										style="width: 32%"
+									></div>
+									<div
+										id="temp-limit-marker"
+										title="Batas Peringatan"
+										class="absolute top-[-3px] w-0.5 h-3.5 bg-red-600 transition-all duration-200"
+										style="left: 60%"
+									></div>
+								</div>
+								<div
+									class="flex justify-between font-mono-num text-[10px] text-zinc-400 mt-1.5"
+								>
+									<span>20°C</span>
+									<span>Batas Alarm</span>
+									<span>45°C</span>
+								</div>
+							</div>
+
+							<!-- Threshold Control -->
+							<div
+								class="rounded-lg bg-[#FAF9F5] dark:bg-zinc-800/60 border border-[#E2DFD7] dark:border-zinc-700 p-3.5 space-y-2.5 mb-4"
+							>
+								<div class="flex items-center justify-between">
+									<label
+										for="slider-limit"
+										class="text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+										>Batas Peringatan Suhu</label
+									>
+									<span
+										class="font-mono-num text-xs font-semibold text-zinc-900 dark:text-zinc-100 bg-white dark:bg-zinc-900 border border-[#E2DFD7] dark:border-zinc-700 px-2 py-0.5 rounded"
+									>
+										<span id="text-limit">35</span>°C
+									</span>
+								</div>
+								<input
+									id="slider-limit"
+									type="range"
+									min="25"
+									max="45"
+									value="35"
+									class="tactile-slider"
+									oninput="AuraHome.updateTempLimit(this.value)"
+								/>
+								<p class="text-[11px] text-zinc-500">
+									Atur ambang batas suhu peringatan panas di dapur
+								</p>
+							</div>
+						</div>
+
+						<!-- Demo Simulation Panel -->
+						<div
+							class="rounded-lg bg-[#F4F2EC] dark:bg-zinc-800/40 border border-dashed border-[#CBC6BC] dark:border-zinc-700 p-3.5 space-y-2"
+						>
+							<div class="flex items-center justify-between">
+								<span
+									class="text-xs font-medium text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5"
+								>
+									<i
+										data-lucide="sliders-horizontal"
+										class="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400"
+									></i>
+									Uji Simulasi Suhu Dapur
+								</span>
+								<span class="font-mono-num text-xs font-semibold text-zinc-800 dark:text-zinc-200"
+									><span id="text-sim-temp">28</span>°C</span
+								>
+							</div>
+							<input
+								id="slider-sim-temp"
+								type="range"
+								min="22"
+								max="45"
+								value="28"
+								class="tactile-slider"
+								oninput="AuraHome.updateSimulatedTemp(this.value)"
+							/>
+							<p class="text-[11px] text-zinc-500">
+								Geser melewati batas peringatan untuk menguji alarm keamanan
+							</p>
+						</div>
+					</div>
+				</section>
+			</div>
+
+			<!-- BOTTOM SECTION: LIGHTING CONTROLS -->
+			<section class="panel-surface rounded-xl p-5 sm:p-6">
+				<div
+					class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-5 mb-5 border-b border-[#E2DFD7] dark:border-zinc-700"
+				>
+					<div>
+						<div class="flex items-center gap-2.5">
+							<h2 class="font-semibold text-base text-zinc-900 dark:text-zinc-100">
+								Pencahayaan Rumah
+							</h2>
+							<span
+								id="auto-badge"
+								class="hidden px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200"
+							>
+								Otomatis Aktif
+							</span>
+						</div>
+						<p class="text-xs text-zinc-500 mt-0.5">
+							Kendalikan semua lampu sekaligus, per ruangan, atau aktifkan mode
+							otomatis
+						</p>
+					</div>
+
+					<!-- MASTER CONTROLS -->
+					<div
+						class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
+					>
+						<!-- Master 1: All Lights -->
+						<div
+							id="all-lights-box"
+							class="flex items-center justify-between gap-4 bg-[#F8F7F3] border border-[#E2DFD7] px-4 py-3 rounded-xl transition-all"
+						>
+							<div class="flex items-center gap-3">
+								<div
+									id="all-lights-icon"
+									class="w-9 h-9 rounded-lg bg-white border border-[#E2DFD7] flex items-center justify-center text-zinc-500 transition-all"
+								>
+									<i data-lucide="sun" class="w-4 h-4"></i>
+								</div>
+								<div>
+									<p
+										id="all-lights-title"
+										class="text-xs font-semibold text-zinc-900"
+									>
+										Nyalakan Semua Lampu
+									</p>
+									<p id="all-lights-subtitle" class="text-[11px] text-zinc-500">
+										Seluruh lampu padam
+									</p>
+								</div>
+							</div>
+							<label class="relative inline-flex items-center cursor-pointer">
+								<input
+									id="toggle-all-lights"
+									type="checkbox"
+									class="sr-only peer"
+									onchange="AuraHome.toggleAllLights(this.checked)"
+								/>
+								<div
+									class="w-11 h-6 bg-zinc-300 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:shadow-xs after:transition-all peer-checked:bg-amber-500"
+								></div>
+							</label>
+						</div>
+
+						<!-- Master 2: Auto Lighting -->
+						<div
+							id="auto-lights-box"
+							class="flex items-center justify-between gap-4 bg-[#F8F7F3] border border-[#E2DFD7] px-4 py-3 rounded-xl transition-all"
+						>
+							<div class="flex items-center gap-3">
+								<div
+									id="auto-lights-icon"
+									class="w-9 h-9 rounded-lg bg-white border border-[#E2DFD7] flex items-center justify-center text-zinc-500 transition-all"
+								>
+									<i data-lucide="wand-2" class="w-4 h-4"></i>
+								</div>
+								<div>
+									<p class="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+										Pencahayaan Otomatis
+									</p>
+									<p id="auto-subtitle" class="text-[11px] text-zinc-500">
+										Saat ini kontrol manual
+									</p>
+								</div>
+							</div>
+							<label class="relative inline-flex items-center cursor-pointer">
+								<input
+									id="toggle-auto"
+									type="checkbox"
+									class="sr-only peer"
+									onchange="AuraHome.toggleAutoLighting(this.checked)"
+								/>
+								<div
+									class="w-11 h-6 bg-zinc-300 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:shadow-xs after:transition-all peer-checked:bg-blue-600"
+								></div>
+							</label>
+						</div>
+					</div>
+				</div>
+
+				<!-- ROOM SWITCHES GRID -->
+				<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+					<!-- Kamar 1 -->
+					<div
+						id="switch-card-kamar1"
+						class="rounded-xl bg-[#FAF9F5] border border-[#E2DFD7] p-4 flex items-center justify-between transition-all"
+					>
+						<div class="flex items-center gap-3">
+							<div
+								id="switch-icon-kamar1"
+								class="w-10 h-10 rounded-lg bg-white border border-[#E2DFD7] flex items-center justify-center text-zinc-400 transition-all"
+							>
+								<i data-lucide="lamp" class="w-4 h-4"></i>
+							</div>
+							<div>
+								<h3 class="font-semibold text-sm text-zinc-900 dark:text-zinc-100">Kamar 1</h3>
+								<p id="switch-status-kamar1" class="text-xs text-zinc-500">
+									Mati
+								</p>
+							</div>
+						</div>
+						<label class="relative inline-flex items-center cursor-pointer">
+							<input
+								id="input-kamar1"
+								type="checkbox"
+								class="sr-only peer"
+								onchange="AuraHome.toggleSingleRoom('kamar1', this.checked)"
+							/>
+							<div
+								class="w-11 h-6 bg-zinc-300 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:shadow-xs after:transition-all peer-checked:bg-amber-500"
+							></div>
+						</label>
+					</div>
+
+					<!-- Kamar 2 -->
+					<div
+						id="switch-card-kamar2"
+						class="rounded-xl bg-[#FAF9F5] border border-[#E2DFD7] p-4 flex items-center justify-between transition-all"
+					>
+						<div class="flex items-center gap-3">
+							<div
+								id="switch-icon-kamar2"
+								class="w-10 h-10 rounded-lg bg-white border border-[#E2DFD7] flex items-center justify-center text-zinc-400 transition-all"
+							>
+								<i data-lucide="lamp" class="w-4 h-4"></i>
+							</div>
+							<div>
+								<h3 class="font-semibold text-sm text-zinc-900 dark:text-zinc-100">Kamar 2</h3>
+								<p id="switch-status-kamar2" class="text-xs text-zinc-500">
+									Mati
+								</p>
+							</div>
+						</div>
+						<label class="relative inline-flex items-center cursor-pointer">
+							<input
+								id="input-kamar2"
+								type="checkbox"
+								class="sr-only peer"
+								onchange="AuraHome.toggleSingleRoom('kamar2', this.checked)"
+							/>
+							<div
+								class="w-11 h-6 bg-zinc-300 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:shadow-xs after:transition-all peer-checked:bg-amber-500"
+							></div>
+						</label>
+					</div>
+
+					<!-- Dapur -->
+					<div
+						id="switch-card-dapur"
+						class="rounded-xl bg-[#FAF9F5] border border-[#E2DFD7] p-4 flex items-center justify-between transition-all"
+					>
+						<div class="flex items-center gap-3">
+							<div
+								id="switch-icon-dapur"
+								class="w-10 h-10 rounded-lg bg-white border border-[#E2DFD7] flex items-center justify-center text-zinc-400 transition-all"
+							>
+								<i data-lucide="utensils" class="w-4 h-4"></i>
+							</div>
+							<div>
+								<h3 class="font-semibold text-sm text-zinc-900 dark:text-zinc-100">Dapur</h3>
+								<p id="switch-status-dapur" class="text-xs text-zinc-500">
+									Mati
+								</p>
+							</div>
+						</div>
+						<label class="relative inline-flex items-center cursor-pointer">
+							<input
+								id="input-dapur"
+								type="checkbox"
+								class="sr-only peer"
+								onchange="AuraHome.toggleSingleRoom('dapur', this.checked)"
+							/>
+							<div
+								class="w-11 h-6 bg-zinc-300 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:shadow-xs after:transition-all peer-checked:bg-amber-500"
+							></div>
+						</label>
+					</div>
+
+					<!-- Ruang Tamu -->
+					<div
+						id="switch-card-tamu"
+						class="rounded-xl bg-[#FAF9F5] border border-[#E2DFD7] p-4 flex items-center justify-between transition-all"
+					>
+						<div class="flex items-center gap-3">
+							<div
+								id="switch-icon-tamu"
+								class="w-10 h-10 rounded-lg bg-white border border-[#E2DFD7] flex items-center justify-center text-zinc-400 transition-all"
+							>
+								<i data-lucide="sofa" class="w-4 h-4"></i>
+							</div>
+							<div>
+								<h3 class="font-semibold text-sm text-zinc-900 dark:text-zinc-100">Ruang Tamu</h3>
+								<p id="switch-status-tamu" class="text-xs text-zinc-500">
+									Mati
+								</p>
+							</div>
+						</div>
+						<label class="relative inline-flex items-center cursor-pointer">
+							<input
+								id="input-tamu"
+								type="checkbox"
+								class="sr-only peer"
+								onchange="AuraHome.toggleSingleRoom('tamu', this.checked)"
+							/>
+							<div
+								class="w-11 h-6 bg-zinc-300 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:shadow-xs after:transition-all peer-checked:bg-amber-500"
+							></div>
+						</label>
+					</div>
+
+					<!-- Garasi -->
+					<div
+						id="switch-card-garasi"
+						class="rounded-xl bg-[#FAF9F5] border border-[#E2DFD7] p-4 flex items-center justify-between transition-all"
+					>
+						<div class="flex items-center gap-3">
+							<div
+								id="switch-icon-garasi"
+								class="w-10 h-10 rounded-lg bg-white border border-[#E2DFD7] flex items-center justify-center text-zinc-400 transition-all"
+							>
+								<i data-lucide="car" class="w-4 h-4"></i>
+							</div>
+							<div>
+								<h3 class="font-semibold text-sm text-zinc-900 dark:text-zinc-100">
+									Garasi
+									<span class="text-xs font-normal text-zinc-500 dark:text-zinc-400"
+										>(2 Lampu)</span
+									>
+								</h3>
+								<p id="switch-status-garasi" class="text-xs text-zinc-500">
+									Mati
+								</p>
+							</div>
+						</div>
+						<label class="relative inline-flex items-center cursor-pointer">
+							<input
+								id="input-garasi"
+								type="checkbox"
+								class="sr-only peer"
+								onchange="AuraHome.toggleSingleRoom('garasi', this.checked)"
+							/>
+							<div
+								class="w-11 h-6 bg-zinc-300 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:shadow-xs after:transition-all peer-checked:bg-amber-500"
+							></div>
+						</label>
+					</div>
+
+					<!-- Ambient RGB -->
+					<div
+						id="switch-card-ambient"
+						class="rounded-xl bg-[#FAF9F5] dark:bg-zinc-800/60 border border-[#E2DFD7] dark:border-zinc-700 p-4 flex items-center justify-between transition-all"
+					>
+						<div class="flex items-center gap-3">
+							<div
+								id="switch-icon-ambient"
+								class="w-10 h-10 rounded-lg bg-white dark:bg-zinc-900 border border-[#E2DFD7] dark:border-zinc-700 flex items-center justify-center text-zinc-400 transition-all"
+							>
+								<i data-lucide="sparkles" class="w-4 h-4"></i>
+							</div>
+							<div>
+								<h3 class="font-semibold text-sm text-zinc-900 dark:text-zinc-100">
+									Lampu Ambient RGB
+								</h3>
+								<p id="switch-status-ambient" class="text-xs text-zinc-500 dark:text-zinc-400">
+									Ruang Tamu &amp; Garasi
+								</p>
+							</div>
+						</div>
+						<label class="relative inline-flex items-center cursor-pointer">
+							<input
+								id="input-ambient"
+								type="checkbox"
+								class="sr-only peer"
+								onchange="AuraHome.toggleAmbient(this.checked)"
+							/>
+							<div
+								class="w-11 h-6 bg-zinc-300 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:shadow-xs after:transition-all peer-checked:bg-zinc-900"
+							></div>
+						</label>
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<!-- FOOTER -->
+		<footer class="py-5 px-4 text-center text-xs text-zinc-500">
+			SMARTNEST • Smart Living Automation System
+		</footer>
+	</body>
+</html>
