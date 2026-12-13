@@ -15,18 +15,16 @@ window.AuraHome.PIN_MAP = {
 	dapur: "V3",
 	tamu: "V4",
 	garasi: "V5",
-	temperature: "V6",
-	humidity: "V7",
-	tempLimit: "V8",
-	doorbell: "V9",
-	ambientRGB: "V10",
+	rgbTamu: "V6",
+	rgbGarasi: "V7",
+	doorbell: "V8",
 };
 
 window.AuraHome.ROOM_KEYS = ["kamar1", "kamar2", "dapur", "tamu", "garasi"];
 
 window.AuraHome.state = {
 	autoLighting: false,
-	isNight: false,
+	isNight: false, // Simulasi tutup atap / sensor cahaya Kamar 1
 	rooms: {
 		kamar1: false,
 		kamar2: false,
@@ -34,10 +32,18 @@ window.AuraHome.state = {
 		tamu: false,
 		garasi: false,
 	},
-	ambientRGB: false,
-	temperature: 28,
-	humidity: 62,
-	tempLimit: 35,
+	rgbTamu: false,
+	rgbGarasi: false,
+	hardwareOnline: false,
+	doorbellActive: false,
 	soundEnabled: true,
-	isAlertActive: false,
+};
+
+window.AuraHome.isCloudConfigured = function () {
+	const token = window.AuraHome.BLYNK_CONFIG && window.AuraHome.BLYNK_CONFIG.token;
+	return Boolean(
+		typeof token === "string" &&
+			token.trim() !== "" &&
+			token.trim() !== "ISI_AUTH_TOKEN_KAMU",
+	);
 };

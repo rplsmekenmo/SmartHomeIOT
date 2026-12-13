@@ -2,6 +2,10 @@
  * Modul pengendali interaksi pengguna dan inisialisasi aplikasi.
  */
 (function (ns) {
+	const AMBIENT_KEYS = new Set(["rgbTamu", "rgbGarasi"]);
+	let doorbellTimer = null;
+	let doorbellCloudResetTimer = null;
+
 	ns.toggleTheme = function () {
 		const html = document.documentElement;
 		const isDark = html.classList.toggle("dark");
@@ -26,35 +30,35 @@
 		if (ns.state.soundEnabled) {
 			iconOn.classList.remove("hidden");
 			iconOff.classList.add("hidden");
-			btn.classList.remove("text-zinc-400");
-			btn.classList.add("text-zinc-800");
+			btn.classList.remove("text-zinc-400", "dark:text-zinc-500");
+			btn.classList.add("text-zinc-800", "dark:text-zinc-200");
 		} else {
 			iconOn.classList.add("hidden");
 			iconOff.classList.remove("hidden");
-			btn.classList.remove("text-zinc-800");
-			btn.classList.add("text-zinc-400");
+			btn.classList.remove("text-zinc-800", "dark:text-zinc-200");
+			btn.classList.add("text-zinc-400", "dark:text-zinc-500");
 		}
 
 		ns.showNotification(
-			ns.state.soundEnabled
-				? "Suara notifikasi diaktifkan"
-				: "Suara notifikasi dibisukan",
+			ns.state.soundEnabled ? "Suara bel diaktifkan" : "Suara bel dibisukan",
 		);
 	};
 
 	ns.setAmbiance = function (isNight) {
-		ns.state.isNight = isNight;
+		ns.state.isNight = Boolean(isNight);
 		ns.renderUI();
 		if (ns.state.autoLighting) {
 			ns.showNotification(
-				isNight
-					? "Atap ditutup: seluruh lampu menyala otomatis"
-					: "Atap terbuka: seluruh lampu padam otomatis",
+				ns.state.isNight
+					? "Kamar 1 gelap • Seluruh lampu otomatis menyala"
+					: "Kamar 1 terang • Seluruh lampu otomatis padam",
 				"warm",
 			);
 		} else {
 			ns.showNotification(
-				isNight ? "Simulasi suasana gelap aktif" : "Simulasi suasana terang aktif",
+				ns.state.isNight
+					? "Atap Kamar 1 ditutup (Aktifkan Pencahayaan Otomatis untuk melihat efeknya)"
+					: "Atap Kamar 1 dibuka kembali",
 			);
 		}
 	};
@@ -64,7 +68,7 @@
 			ns.state.autoLighting = false;
 		}
 		ns.ROOM_KEYS.forEach((key) => {
-			ns.state.rooms[key] = turnOn;
+			ns.state.rooms[key] = Boolean(turnOn);
 		});
 
 		ns.syncAllRoomsToCloud(turnOn ? 1 : 0);
@@ -72,95 +76,87 @@
 		ns.showNotification(
 			turnOn
 				? "Seluruh lampu ruangan dinyalakan"
-				: "Seluruh lampu ruangan dimatikan",
+				: "Seluruh lampu ruangan dipadamkan",
 			turnOn ? "warm" : "neutral",
 		);
 	};
 
 	ns.toggleAutoLighting = function (enabled) {
-		ns.state.autoLighting = enabled;
+		ns.state.autoLighting = Boolean(enabled);
 		ns.syncPinToCloud(ns.PIN_MAP.autoLighting, enabled ? 1 : 0);
 		ns.renderUI();
 		ns.showNotification(
 			enabled
-				? "Pencahayaan otomatis diaktifkan"
-				: "Kembali ke pengaturan lampu manual",
+				? "Pencahayaan otomatis aktif mengikuti cahaya Kamar 1"
+				: "Pencahayaan kembali ke kontrol manual",
+			"accent",
 		);
 	};
 
 	ns.toggleSingleRoom = function (roomKey, isOn) {
+		if (!ns.ROOM_KEYS.includes(roomKey)) return;
 		if (ns.state.autoLighting) {
 			ns.showNotification(
-				"Nonaktifkan pencahayaan otomatis untuk mengatur lampu per ruangan",
+				"Matikan Pencahayaan Otomatis untuk mengatur ruangan manual",
 			);
 			ns.renderUI();
 			return;
 		}
-		ns.state.rooms[roomKey] = isOn;
+		ns.state.rooms[roomKey] = Boolean(isOn);
 		ns.syncPinToCloud(ns.PIN_MAP[roomKey], isOn ? 1 : 0);
 		ns.renderUI();
 	};
 
 	ns.toggleRoomFromMap = function (roomKey) {
+		if (!ns.ROOM_KEYS.includes(roomKey)) return;
 		if (ns.state.autoLighting) {
-			ns.showNotification("Mode otomatis sedang aktif mengikuti cahaya ruangan");
+			ns.showNotification("Mode otomatis aktif • Gunakan simulasi tutup atap Kamar 1");
 			return;
 		}
 		ns.toggleSingleRoom(roomKey, !ns.state.rooms[roomKey]);
 	};
 
-	ns.toggleAmbient = function (isOn) {
-		ns.state.ambientRGB = isOn;
-		ns.syncPinToCloud(ns.PIN_MAP.ambientRGB, isOn ? 1 : 0);
+	ns.toggleAmbient = function (targetKey, isOn) {
+		if (!AMBIENT_KEYS.has(targetKey)) return;
+		ns.state[targetKey] = Boolean(isOn);
+		ns.syncPinToCloud(ns.PIN_MAP[targetKey], isOn ? 1 : 0);
 		ns.renderUI();
-		ns.showNotification(
-			isOn ? "Lampu Ambient RGB dinyalakan" : "Lampu Ambient RGB dimatikan",
-		);
+
+		const label =
+			targetKey === "rgbTamu" ? "Lampu RGB Ruang Tamu" : "Lampu RGB Garasi";
+		ns.showNotification(`${label} ${isOn ? "dinyalakan" : "dimatikan"}`, "accent");
 	};
 
-	ns.updateTempLimit = function (val) {
-		ns.state.tempLimit = Number(val);
-		ns.syncPinToCloud(ns.PIN_MAP.tempLimit, ns.state.tempLimit);
+	ns.triggerDoorbellFeedback = function (
+		notificationText = "Bel rumah dibunyikan di area garasi",
+	) {
+		ns.playDoorbellChime();
+		ns.state.doorbellActive = true;
 		ns.renderUI();
-	};
+		ns.showNotification(notificationText, "accent");
 
-	ns.updateSimulatedTemp = function (val) {
-		ns.state.temperature = Number(val);
-		ns.renderUI();
+		if (doorbellTimer) clearTimeout(doorbellTimer);
+		doorbellTimer = setTimeout(() => {
+			ns.state.doorbellActive = false;
+			doorbellTimer = null;
+			ns.renderUI();
+		}, 1800);
 	};
 
 	ns.ringDoorbell = function () {
-		ns.playDoorbellChime();
+		ns.triggerDoorbellFeedback("Bel rumah dibunyikan di area garasi");
 
-		const bellCard = document.getElementById("bell-status-card");
-		const bellCircle = document.getElementById("bell-icon-circle");
-		const bellText = document.getElementById("bell-status-text");
-
-		bellCard.className =
-			"mt-4 p-2.5 rounded-lg bg-blue-50 border border-blue-300 flex items-center gap-2.5 transition-all";
-		bellCircle.className =
-			"w-8 h-8 rounded-md bg-blue-600 flex items-center justify-center text-white shrink-0 animate-bounce";
-		bellText.textContent = "Bel Berbunyi...";
-		bellText.className = "text-[11px] font-semibold text-blue-700";
-
-		ns.showNotification("Bel pintu dibunyikan");
-
-		if (ns.BLYNK_CONFIG.token) {
+		if (
+			typeof ns.isCloudConfigured === "function" ? ns.isCloudConfigured() : Boolean(ns.BLYNK_CONFIG.token)
+		) {
+			if (doorbellCloudResetTimer) clearTimeout(doorbellCloudResetTimer);
 			ns.syncPinToCloud(ns.PIN_MAP.doorbell, 1);
-			setTimeout(() => ns.syncPinToCloud(ns.PIN_MAP.doorbell, 0), 800);
+			doorbellCloudResetTimer = setTimeout(() => {
+				doorbellCloudResetTimer = null;
+				ns.syncPinToCloud(ns.PIN_MAP.doorbell, 0);
+			}, 900);
 		}
-
-		setTimeout(() => {
-			ns.renderUI();
-		}, 1300);
 	};
-
-	// Bunyi peringatan lembut berkala saat suhu melewati batas
-	setInterval(() => {
-		if (ns.state.isAlertActive) {
-			ns.playSafetyBeep();
-		}
-	}, 850);
 
 	window.addEventListener("DOMContentLoaded", () => {
 		const savedTheme = localStorage.getItem("aura-home-theme");
@@ -181,9 +177,46 @@
 		setInterval(ns.updateClockAndGreeting, 15000);
 		ns.renderUI();
 
-		if (ns.BLYNK_CONFIG.token) {
+		if (
+			typeof ns.isCloudConfigured === "function" ? ns.isCloudConfigured() : Boolean(ns.BLYNK_CONFIG.token)
+		) {
 			ns.pollCloudData();
 			setInterval(ns.pollCloudData, 2000);
 		}
 	});
+
+	document.addEventListener("visibilitychange", () => {
+		if (
+			document.visibilityState === "visible" &&
+			(typeof ns.isCloudConfigured === "function" ? ns.isCloudConfigured() : Boolean(ns.BLYNK_CONFIG.token))
+		) {
+			ns.pollCloudData();
+		}
+	});
+
+	window.addEventListener("online", () => {
+		ns.renderUI();
+		ns.showNotification("Koneksi kembali terhubung", "neutral");
+		if (
+			typeof ns.isCloudConfigured === "function" ? ns.isCloudConfigured() : Boolean(ns.BLYNK_CONFIG.token)
+		) {
+			ns.pollCloudData();
+		}
+	});
+
+	window.addEventListener("offline", () => {
+		ns.renderUI();
+		ns.showNotification("Mode offline aktif — kontrol cloud tertunda", "warm");
+	});
+
+	if (
+		"serviceWorker" in navigator &&
+		(window.location.protocol === "https:" || window.location.protocol === "http:")
+	) {
+		window.addEventListener("load", () => {
+			navigator.serviceWorker.register("./sw.js").catch(() => {
+				// Abaikan jika browser/WebView menonaktifkan Service Worker
+			});
+		});
+	}
 })(window.AuraHome);
