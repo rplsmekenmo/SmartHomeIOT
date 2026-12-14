@@ -1,5 +1,5 @@
 /**
- * Konfigurasi koneksi Blynk Cloud, pemetaan pin virtual, dan state awal rumah.
+ * Konfigurasi koneksi Blynk Cloud, pemetaan pin virtual (V0 - V11), dan state awal rumah.
  */
 window.AuraHome = window.AuraHome || {};
 
@@ -18,13 +18,16 @@ window.AuraHome.PIN_MAP = {
 	rgbTamu: "V6",
 	rgbGarasi: "V7",
 	doorbell: "V8",
+	temp: "V9",
+	humidity: "V10",
+	threshold: "V11",
 };
 
 window.AuraHome.ROOM_KEYS = ["kamar1", "kamar2", "dapur", "tamu", "garasi"];
 
 window.AuraHome.state = {
 	autoLighting: false,
-	isNight: false, // Simulasi tutup atap / sensor cahaya Kamar 1
+	isNight: false, // Simulasi gelap di Kamar 1
 	rooms: {
 		kamar1: false,
 		kamar2: false,
@@ -34,13 +37,17 @@ window.AuraHome.state = {
 	},
 	rgbTamu: false,
 	rgbGarasi: false,
-	hardwareOnline: false,
-	doorbellActive: false,
+	temp: 28.0,
+	humidity: 62,
+	threshold: 35,
 	soundEnabled: true,
+	doorbellActive: false,
+	hardwareOnline: false,
 };
 
 window.AuraHome.isCloudConfigured = function () {
-	const token = window.AuraHome.BLYNK_CONFIG && window.AuraHome.BLYNK_CONFIG.token;
+	const token =
+		window.AuraHome.BLYNK_CONFIG && window.AuraHome.BLYNK_CONFIG.token;
 	return Boolean(
 		typeof token === "string" &&
 			token.trim() !== "" &&

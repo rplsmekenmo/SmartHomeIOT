@@ -2,9 +2,13 @@
  * Modul pengendali interaksi pengguna dan inisialisasi aplikasi.
  */
 (function (ns) {
-	const AMBIENT_KEYS = new Set(["rgbTamu", "rgbGarasi"]);
+	const RGB_KEYS = new Set(["rgbTamu", "rgbGarasi"]);
 	let doorbellTimer = null;
 	let doorbellCloudResetTimer = null;
+
+	function clampNumber(val, min, max) {
+		return Math.min(max, Math.max(min, val));
+	}
 
 	ns.toggleTheme = function () {
 		const html = document.documentElement;
@@ -18,30 +22,48 @@
 			iconLight.classList.toggle("hidden", !isDark);
 		}
 
-		ns.showNotification(isDark ? "Tema gelap diaktifkan" : "Tema terang diaktifkan");
+		ns.showNotification(
+			isDark ? "Tema gelap diaktifkan" : "Tema terang diaktifkan",
+		);
 	};
 
 	ns.toggleSound = function () {
 		ns.state.soundEnabled = !ns.state.soundEnabled;
+
 		const btn = document.getElementById("btn-sound");
 		const iconOn = document.getElementById("sound-icon-on");
 		const iconOff = document.getElementById("sound-icon-off");
+		const accIconOn = document.getElementById("accordion-sound-icon-on");
+		const accIconOff = document.getElementById("accordion-sound-icon-off");
+		const accText = document.getElementById("accordion-sound-text");
 
 		if (ns.state.soundEnabled) {
-			iconOn.classList.remove("hidden");
-			iconOff.classList.add("hidden");
-			btn.classList.remove("text-zinc-400", "dark:text-zinc-500");
-			btn.classList.add("text-zinc-800", "dark:text-zinc-200");
+			if (iconOn) iconOn.classList.remove("hidden");
+			if (iconOff) iconOff.classList.add("hidden");
+			if (btn) {
+				btn.classList.remove("text-zinc-400", "dark:text-zinc-500");
+				btn.classList.add("text-zinc-800", "dark:text-zinc-200");
+			}
+			if (accIconOn) accIconOn.classList.remove("hidden");
+			if (accIconOff) accIconOff.classList.add("hidden");
+			if (accText) accText.textContent = "Suara Aktif";
+			ns.showNotification("Efek suara diaktifkan");
 		} else {
-			iconOn.classList.add("hidden");
-			iconOff.classList.remove("hidden");
-			btn.classList.remove("text-zinc-800", "dark:text-zinc-200");
-			btn.classList.add("text-zinc-400", "dark:text-zinc-500");
+			if (iconOn) iconOn.classList.add("hidden");
+			if (iconOff) iconOff.classList.remove("hidden");
+			if (btn) {
+				btn.classList.remove("text-zinc-800", "dark:text-zinc-200");
+				btn.classList.add("text-zinc-400", "dark:text-zinc-500");
+			}
+			if (accIconOn) accIconOn.classList.add("hidden");
+			if (accIconOff) accIconOff.classList.remove("hidden");
+			if (accText) accText.textContent = "Suara Dibisukan";
+			ns.showNotification("Efek suara dibisukan");
 		}
 
-		ns.showNotification(
-			ns.state.soundEnabled ? "Suara bel diaktifkan" : "Suara bel dibisukan",
-		);
+		if (typeof ns.manageOverheatAudio === "function") {
+			ns.manageOverheatAudio(ns.state.temp >= ns.state.threshold);
+		}
 	};
 
 	ns.setAmbiance = function (isNight) {
@@ -50,15 +72,15 @@
 		if (ns.state.autoLighting) {
 			ns.showNotification(
 				ns.state.isNight
-					? "Kamar 1 gelap • Seluruh lampu otomatis menyala"
-					: "Kamar 1 terang • Seluruh lampu otomatis padam",
-				"warm",
+					? "Kamar 1 gelap • Seluruh lampu utama otomatis menyala"
+					: "Kamar 1 terang • Seluruh lampu utama otomatis padam",
+				"accent",
 			);
 		} else {
 			ns.showNotification(
 				ns.state.isNight
-					? "Atap Kamar 1 ditutup (Aktifkan Pencahayaan Otomatis untuk melihat efeknya)"
-					: "Atap Kamar 1 dibuka kembali",
+					? "Simulasi gelap di Kamar 1 aktif"
+					: "Simulasi terang di Kamar 1 aktif",
 			);
 		}
 	};
@@ -75,9 +97,9 @@
 		ns.renderUI();
 		ns.showNotification(
 			turnOn
-				? "Seluruh lampu ruangan dinyalakan"
-				: "Seluruh lampu ruangan dipadamkan",
-			turnOn ? "warm" : "neutral",
+				? "Seluruh lampu utama dinyalakan"
+				: "Seluruh lampu utama dipadamkan",
+			turnOn ? "warm" : "accent",
 		);
 	};
 
@@ -87,8 +109,8 @@
 		ns.renderUI();
 		ns.showNotification(
 			enabled
-				? "Pencahayaan otomatis aktif mengikuti cahaya Kamar 1"
-				: "Pencahayaan kembali ke kontrol manual",
+				? "Pencahayaan otomatis diaktifkan"
+				: "Kembali ke kontrol lampu manual",
 			"accent",
 		);
 	};
@@ -96,9 +118,7 @@
 	ns.toggleSingleRoom = function (roomKey, isOn) {
 		if (!ns.ROOM_KEYS.includes(roomKey)) return;
 		if (ns.state.autoLighting) {
-			ns.showNotification(
-				"Matikan Pencahayaan Otomatis untuk mengatur ruangan manual",
-			);
+			ns.showNotification("Matikan Pencahayaan Otomatis untuk mengatur manual");
 			ns.renderUI();
 			return;
 		}
@@ -110,51 +130,99 @@
 	ns.toggleRoomFromMap = function (roomKey) {
 		if (!ns.ROOM_KEYS.includes(roomKey)) return;
 		if (ns.state.autoLighting) {
-			ns.showNotification("Mode otomatis aktif • Gunakan simulasi tutup atap Kamar 1");
+			ns.showNotification(
+				"Lampu sedang dikelola otomatis oleh cahaya sekitar",
+			);
 			return;
 		}
 		ns.toggleSingleRoom(roomKey, !ns.state.rooms[roomKey]);
 	};
 
-	ns.toggleAmbient = function (targetKey, isOn) {
-		if (!AMBIENT_KEYS.has(targetKey)) return;
+	ns.toggleRgbLight = function (targetKey, isOn) {
+		if (!RGB_KEYS.has(targetKey)) return;
 		ns.state[targetKey] = Boolean(isOn);
 		ns.syncPinToCloud(ns.PIN_MAP[targetKey], isOn ? 1 : 0);
 		ns.renderUI();
 
 		const label =
-			targetKey === "rgbTamu" ? "Lampu RGB Ruang Tamu" : "Lampu RGB Garasi";
-		ns.showNotification(`${label} ${isOn ? "dinyalakan" : "dimatikan"}`, "accent");
+			targetKey === "rgbTamu" ? "RGB Ruang Tamu" : "RGB Garasi";
+		ns.showNotification(`${label} ${isOn ? "dinyalakan" : "dimatikan"}`);
+	};
+
+	ns.onThresholdInput = function (val) {
+		const parsed = parseInt(val, 10);
+		if (Number.isNaN(parsed)) return;
+		if (typeof ns.lockPin === "function") ns.lockPin(ns.PIN_MAP.threshold);
+		ns.state.threshold = clampNumber(parsed, 20, 50);
+		ns.renderClimateUI();
+	};
+
+	ns.onThresholdCommit = function (val) {
+		const parsed = parseInt(val, 10);
+		if (Number.isNaN(parsed)) return;
+		ns.state.threshold = clampNumber(parsed, 20, 50);
+		ns.syncPinToCloud(ns.PIN_MAP.threshold, ns.state.threshold);
+		ns.renderClimateUI();
+		ns.showNotification(`Batas suhu aman diatur ke ${ns.state.threshold}°C`);
+	};
+
+	ns.onSimTempInput = function (val) {
+		const parsed = parseFloat(val);
+		if (Number.isNaN(parsed)) return;
+		if (typeof ns.lockPin === "function") ns.lockPin(ns.PIN_MAP.temp);
+		ns.state.temp = clampNumber(parsed, 20, 50);
+		ns.renderClimateUI();
+	};
+
+	ns.onSimTempCommit = function (val) {
+		const parsed = parseFloat(val);
+		if (Number.isNaN(parsed)) return;
+		ns.state.temp = clampNumber(parsed, 20, 50);
+		ns.syncPinToCloud(ns.PIN_MAP.temp, ns.state.temp);
+		ns.renderClimateUI();
+	};
+
+	ns.toggleSimAccordion = function () {
+		const body = document.getElementById("sim-accordion-body");
+		const chevron = document.getElementById("sim-accordion-chevron");
+		if (!body) return;
+		const isHidden = body.classList.contains("hidden");
+		body.classList.toggle("hidden");
+		if (chevron) {
+			chevron.style.transform = isHidden ? "rotate(180deg)" : "rotate(0deg)";
+		}
 	};
 
 	ns.triggerDoorbellFeedback = function (
-		notificationText = "Bel rumah dibunyikan di area garasi",
+		notificationText = "Bel rumah dibunyikan",
 	) {
-		ns.playDoorbellChime();
 		ns.state.doorbellActive = true;
-		ns.renderUI();
+		ns.playDoorbellChime();
+		ns.renderSpeakerUI();
 		ns.showNotification(notificationText, "accent");
 
 		if (doorbellTimer) clearTimeout(doorbellTimer);
 		doorbellTimer = setTimeout(() => {
 			ns.state.doorbellActive = false;
 			doorbellTimer = null;
-			ns.renderUI();
+			ns.renderSpeakerUI();
 		}, 1800);
 	};
 
 	ns.ringDoorbell = function () {
-		ns.triggerDoorbellFeedback("Bel rumah dibunyikan di area garasi");
+		ns.triggerDoorbellFeedback("Bel rumah dibunyikan");
 
 		if (
-			typeof ns.isCloudConfigured === "function" ? ns.isCloudConfigured() : Boolean(ns.BLYNK_CONFIG.token)
+			typeof ns.isCloudConfigured === "function"
+				? ns.isCloudConfigured()
+				: Boolean(ns.BLYNK_CONFIG.token)
 		) {
 			if (doorbellCloudResetTimer) clearTimeout(doorbellCloudResetTimer);
 			ns.syncPinToCloud(ns.PIN_MAP.doorbell, 1);
 			doorbellCloudResetTimer = setTimeout(() => {
 				doorbellCloudResetTimer = null;
 				ns.syncPinToCloud(ns.PIN_MAP.doorbell, 0);
-			}, 900);
+			}, 800);
 		}
 	};
 
@@ -178,7 +246,9 @@
 		ns.renderUI();
 
 		if (
-			typeof ns.isCloudConfigured === "function" ? ns.isCloudConfigured() : Boolean(ns.BLYNK_CONFIG.token)
+			typeof ns.isCloudConfigured === "function"
+				? ns.isCloudConfigured()
+				: Boolean(ns.BLYNK_CONFIG.token)
 		) {
 			ns.pollCloudData();
 			setInterval(ns.pollCloudData, 2000);
@@ -188,7 +258,9 @@
 	document.addEventListener("visibilitychange", () => {
 		if (
 			document.visibilityState === "visible" &&
-			(typeof ns.isCloudConfigured === "function" ? ns.isCloudConfigured() : Boolean(ns.BLYNK_CONFIG.token))
+			(typeof ns.isCloudConfigured === "function"
+				? ns.isCloudConfigured()
+				: Boolean(ns.BLYNK_CONFIG.token))
 		) {
 			ns.pollCloudData();
 		}
@@ -198,7 +270,9 @@
 		ns.renderUI();
 		ns.showNotification("Koneksi kembali terhubung", "neutral");
 		if (
-			typeof ns.isCloudConfigured === "function" ? ns.isCloudConfigured() : Boolean(ns.BLYNK_CONFIG.token)
+			typeof ns.isCloudConfigured === "function"
+				? ns.isCloudConfigured()
+				: Boolean(ns.BLYNK_CONFIG.token)
 		) {
 			ns.pollCloudData();
 		}
@@ -211,7 +285,8 @@
 
 	if (
 		"serviceWorker" in navigator &&
-		(window.location.protocol === "https:" || window.location.protocol === "http:")
+		(window.location.protocol === "https:" ||
+			window.location.protocol === "http:")
 	) {
 		window.addEventListener("load", () => {
 			navigator.serviceWorker.register("./sw.js").catch(() => {

@@ -1,4 +1,4 @@
-const CACHE_NAME = "smartnest-ghpages-v2";
+const CACHE_NAME = "smartnest-ghpages-v3";
 const APP_SHELL_ASSETS = [
   "./",
   "./index.html",

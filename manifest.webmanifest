@@ -2,7 +2,7 @@
   "id": "/SmartHomeIOT/",
   "name": "SMARTNEST — Panel Kontrol Rumah Pintar",
   "short_name": "SMARTNEST",
-  "description": "Panel kontrol rumah pintar untuk pencahayaan utama, pencahayaan otomatis, bel rumah, dan ambient RGB.",
+  "description": "Panel kontrol rumah pintar untuk pencahayaan utama, pencahayaan otomatis, suhu & keamanan dapur, bel rumah, dan ambient RGB.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

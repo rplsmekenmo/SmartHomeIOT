@@ -1,10 +1,10 @@
 /**
- * Modul sinkronisasi background dengan Blynk Cloud API (V0 - V8).
+ * Modul sinkronisasi background dengan Blynk Cloud API (V0 - V11).
  * Dilengkapi pengamanan Anti-Konflik Polling (pollSeq, activePollId, AbortController)
  * dan Per-Pin Lock untuk mencegah state flicker saat user berinteraksi.
  */
 (function (ns) {
-	const PIN_LOCK_MS = 3000;
+	const PIN_LOCK_MS = 5000;
 	const FETCH_TIMEOUT_MS = 5000;
 	const pinLocks = {};
 	let pollSeq = 0;
@@ -19,6 +19,10 @@
 		});
 		pollSeq += 1;
 	}
+
+	ns.lockPin = function (pin) {
+		if (pin) lockPins([pin]);
+	};
 
 	function isUnlocked(pin) {
 		return Date.now() > (pinLocks[pin] || 0);
@@ -138,7 +142,7 @@
 			const encodedToken = encodeURIComponent(token);
 			const [pinsRes, hwRes] = await Promise.all([
 				fetchWithTimeout(
-					`https://${server}/external/api/get?token=${encodedToken}&V0&V1&V2&V3&V4&V5&V6&V7&V8`,
+					`https://${server}/external/api/get?token=${encodedToken}&V0&V1&V2&V3&V4&V5&V6&V7&V8&V9&V10&V11`,
 					signal,
 				),
 				fetchWithTimeout(
@@ -199,7 +203,7 @@
 					if (!remoteDoorbellHandled) {
 						remoteDoorbellHandled = true;
 						if (typeof ns.triggerDoorbellFeedback === "function") {
-							ns.triggerDoorbellFeedback("Bel rumah berbunyi di area garasi");
+							ns.triggerDoorbellFeedback("Bel rumah berbunyi");
 						}
 					}
 					ns.syncPinToCloud(p.doorbell, 0).then((ok) => {
@@ -207,6 +211,31 @@
 					});
 				} else {
 					remoteDoorbellHandled = false;
+				}
+			}
+
+			if (isUnlocked(p.temp) && data.V9 !== undefined) {
+				const parsedTemp = parseFloat(data.V9);
+				if (!Number.isNaN(parsedTemp) && Number.isFinite(parsedTemp)) {
+					s.temp = parsedTemp;
+				}
+			}
+
+			if (isUnlocked(p.humidity) && data.V10 !== undefined) {
+				const parsedHumidity = parseFloat(data.V10);
+				if (!Number.isNaN(parsedHumidity) && Number.isFinite(parsedHumidity)) {
+					s.humidity = Math.round(parsedHumidity);
+				}
+			}
+
+			if (isUnlocked(p.threshold) && data.V11 !== undefined) {
+				const parsedThreshold = parseInt(data.V11, 10);
+				if (
+					!Number.isNaN(parsedThreshold) &&
+					parsedThreshold >= 20 &&
+					parsedThreshold <= 50
+				) {
+					s.threshold = parsedThreshold;
 				}
 			}
 

@@ -1,5 +1,5 @@
 /**
- * Modul render antarmuka, jam, sapaan, status koneksi, dan notifikasi toast.
+ * Modul render antarmuka, jam, sapaan, iklim dapur, bel, dan notifikasi toast.
  */
 (function (ns) {
 	ns.updateClockAndGreeting = function () {
@@ -12,19 +12,14 @@
 			clockEl.textContent = `${String(hours).padStart(2, "0")}:${minutes}`;
 		}
 
-		let greeting = "Selamat Datang di Rumah";
-		if (hours >= 5 && hours < 11) {
-			greeting = "Selamat Pagi • Selamat Datang di Rumah";
-		} else if (hours >= 11 && hours < 15) {
-			greeting = "Selamat Siang • Selamat Datang di Rumah";
-		} else if (hours >= 15 && hours < 18) {
-			greeting = "Selamat Sore • Selamat Datang di Rumah";
-		} else {
-			greeting = "Selamat Malam • Selamat Beristirahat";
-		}
+		let greet = "Selamat Datang";
+		if (hours >= 5 && hours < 11) greet = "Selamat Pagi";
+		else if (hours >= 11 && hours < 15) greet = "Selamat Siang";
+		else if (hours >= 15 && hours < 18) greet = "Selamat Sore";
+		else greet = "Selamat Malam";
 
 		const greetingEl = document.getElementById("header-greeting");
-		if (greetingEl) greetingEl.textContent = greeting;
+		if (greetingEl) greetingEl.textContent = `Smart Home Control • ${greet}`;
 	};
 
 	ns.showNotification = function (text, tone = "neutral") {
@@ -38,6 +33,8 @@
 			warm: "border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/90 text-amber-950 dark:text-amber-100",
 			accent:
 				"border-blue-300 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/90 text-blue-950 dark:text-blue-100",
+			danger:
+				"border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/90 text-red-900 dark:text-red-100",
 		};
 
 		el.className = `toast-item pointer-events-auto px-3.5 py-2.5 rounded-lg border shadow-md text-xs font-medium flex items-center gap-2 transition-all duration-200 ${tones[tone] || tones.neutral}`;
@@ -48,7 +45,7 @@
 			el.style.opacity = "0";
 			el.style.transform = "translateY(6px)";
 			setTimeout(() => el.remove(), 220);
-		}, 2500);
+		}, 2400);
 	};
 
 	function renderConnectionStatus(s) {
@@ -58,94 +55,97 @@
 		if (!statusPill || !statusDot || !statusText) return;
 
 		const configured =
-			typeof ns.isCloudConfigured === "function" ? ns.isCloudConfigured() : Boolean(ns.BLYNK_CONFIG.token);
-		const isOnline = typeof navigator === "undefined" || navigator.onLine !== false;
+			typeof ns.isCloudConfigured === "function"
+				? ns.isCloudConfigured()
+				: Boolean(ns.BLYNK_CONFIG.token);
+		const isOnline =
+			typeof navigator === "undefined" || navigator.onLine !== false;
 
 		if (!configured) {
 			statusPill.className =
-				"flex items-center gap-2 px-3 py-1.5 rounded-md bg-zinc-100 dark:bg-zinc-800 border border-[#E2DFD7] dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 text-xs font-medium transition-all";
-			statusDot.className = "w-2 h-2 rounded-full bg-zinc-500";
-			statusText.textContent = "Mode Simulasi Interaktif";
+				"flex items-center gap-2 px-3 py-1.5 rounded-md bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-medium transition-all";
+			statusDot.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse";
+			statusText.textContent = "Mode Simulasi";
 			return;
 		}
 
 		if (isOnline && s.hardwareOnline === true) {
 			statusPill.className =
 				"flex items-center gap-2 px-3 py-1.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-medium transition-all";
-			statusDot.className = "w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-pulse";
-			statusText.textContent = "Rumah Terhubung";
+			statusDot.className =
+				"w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-pulse";
+			statusText.textContent = "Terhubung";
 		} else if (isOnline) {
 			statusPill.className =
 				"flex items-center gap-2 px-3 py-1.5 rounded-md bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-medium transition-all";
 			statusDot.className = "w-2 h-2 rounded-full bg-amber-500";
-			statusText.textContent = "ESP32 Offline • Standby";
+			statusText.textContent = "ESP32 Offline";
 		} else {
 			statusPill.className =
-				"flex items-center gap-2 px-3 py-1.5 rounded-md bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs font-medium transition-all";
-			statusDot.className = "w-2 h-2 rounded-full bg-amber-500";
-			statusText.textContent = "Offline • Mode Lokal";
+				"flex items-center gap-2 px-3 py-1.5 rounded-md bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-xs font-medium transition-all";
+			statusDot.className = "w-2 h-2 rounded-full bg-red-500";
+			statusText.textContent = "Offline";
 		}
 	}
 
-	function renderMasterSwitches(s, activeCount, allLit) {
+	function renderMasterControls(s, activeCount, allLit) {
 		const isAuto = s.autoLighting;
 
-		// 1. Master Switch: Semua Lampu
-		const allLightsInput = document.getElementById("toggle-all-lights");
-		const allLightsBox = document.getElementById("all-lights-box");
-		const allLightsIcon = document.getElementById("all-lights-icon");
-		const allLightsTitle = document.getElementById("all-lights-title");
-		const allLightsSub = document.getElementById("all-lights-subtitle");
+		// 1. Master Control: Semua Lampu (Kiri)
+		const allInput = document.getElementById("toggle-all-lights");
+		const allBox = document.getElementById("master-all-box");
+		const allIcon = document.getElementById("master-all-icon");
+		const allSub = document.getElementById("master-all-subtitle");
 
-		allLightsInput.checked = allLit;
+		allInput.checked = allLit;
 		if (allLit) {
-			allLightsBox.className =
-				"flex items-center justify-between gap-4 bg-amber-50/90 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 px-4 py-3 rounded-xl transition-all";
-			allLightsIcon.className =
-				"w-9 h-9 rounded-lg bg-amber-100 dark:bg-amber-900/50 border border-amber-300 dark:border-amber-700 flex items-center justify-center text-amber-700 dark:text-amber-300 transition-all";
-			allLightsTitle.textContent = "Matikan Semua Lampu";
-			allLightsTitle.className = "text-xs font-semibold text-zinc-900 dark:text-zinc-100";
-			allLightsSub.textContent = "Seluruh ruangan menyala";
-			allLightsSub.className = "text-[11px] font-medium text-amber-800 dark:text-amber-300";
+			allBox.className =
+				"flex items-center justify-between gap-4 bg-amber-50/90 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 px-4 sm:px-5 py-3.5 rounded-xl transition-all";
+			allIcon.className =
+				"w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/50 border border-amber-300 dark:border-amber-700 flex items-center justify-center text-amber-700 dark:text-amber-300 transition-all shrink-0";
+			allSub.textContent = "Seluruh ruangan menyala";
+			allSub.className =
+				"text-xs font-medium text-amber-800 dark:text-amber-300";
 		} else {
-			allLightsBox.className =
-				"flex items-center justify-between gap-4 bg-[#F8F7F3] dark:bg-zinc-800/70 border border-[#E2DFD7] dark:border-zinc-700 px-4 py-3 rounded-xl transition-all";
-			allLightsIcon.className =
-				"w-9 h-9 rounded-lg bg-white dark:bg-zinc-900 border border-[#E2DFD7] dark:border-zinc-700 flex items-center justify-center text-zinc-500 dark:text-zinc-400 transition-all";
-			allLightsTitle.textContent = "Semua Lampu";
-			allLightsTitle.className = "text-xs font-semibold text-zinc-900 dark:text-zinc-100";
-			allLightsSub.textContent =
+			allBox.className =
+				"flex items-center justify-between gap-4 bg-[#F8F7F3] dark:bg-zinc-800/70 border border-[#E2DFD7] dark:border-zinc-700 px-4 sm:px-5 py-3.5 rounded-xl transition-all";
+			allIcon.className =
+				"w-10 h-10 rounded-lg bg-white dark:bg-zinc-900 border border-[#E2DFD7] dark:border-zinc-700 flex items-center justify-center text-zinc-500 dark:text-zinc-400 transition-all shrink-0";
+			allSub.textContent =
 				activeCount > 0
 					? `${activeCount} dari 5 area menyala`
-					: "Seluruh lampu padam";
-			allLightsSub.className = "text-[11px] text-zinc-500 dark:text-zinc-400";
+					: "Seluruh lampu ruangan padam";
+			allSub.className = "text-xs text-zinc-500 dark:text-zinc-400";
 		}
 
-		// 2. Master Switch: Pencahayaan Otomatis
-		document.getElementById("toggle-auto").checked = isAuto;
-		const autoBox = document.getElementById("auto-lights-box");
-		const autoBadge = document.getElementById("auto-badge");
-		const autoSubtitle = document.getElementById("auto-subtitle");
-		const autoLightsIcon = document.getElementById("auto-lights-icon");
+		// 2. Master Control: Pencahayaan Otomatis (Kanan)
+		document.getElementById("toggle-auto-lights").checked = isAuto;
+		const autoBox = document.getElementById("master-auto-box");
+		const autoIcon = document.getElementById("master-auto-icon");
+		const autoPill = document.getElementById("auto-active-pill");
+		const autoSub = document.getElementById("master-auto-subtitle");
+		const lockedBadge = document.getElementById("room-lights-locked-badge");
 
 		if (isAuto) {
 			autoBox.className =
-				"flex items-center justify-between gap-4 bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 px-4 py-3 rounded-xl transition-all";
-			autoBadge.classList.remove("hidden");
-			autoSubtitle.textContent = s.isNight
-				? "Gelap • Semua lampu aktif"
-				: "Terang • Semua lampu padam";
-			autoSubtitle.className = "text-[11px] font-medium text-blue-700 dark:text-blue-300";
-			autoLightsIcon.className =
-				"w-9 h-9 rounded-lg bg-blue-100 dark:bg-blue-900/50 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-700 dark:text-blue-300 transition-all";
+				"flex items-center justify-between gap-4 bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 px-4 sm:px-5 py-3.5 rounded-xl transition-all";
+			autoIcon.className =
+				"w-10 h-10 rounded-lg bg-blue-100 dark:bg-blue-900/50 border border-blue-200 dark:border-blue-800 flex items-center justify-center text-blue-700 dark:text-blue-300 transition-all shrink-0";
+			autoPill.classList.remove("hidden");
+			autoSub.textContent = "Dikelola otomatis oleh cahaya sekitar";
+			autoSub.className = "text-xs font-medium text-blue-700 dark:text-blue-300";
+			lockedBadge.classList.remove("hidden");
+			lockedBadge.classList.add("inline-flex");
 		} else {
 			autoBox.className =
-				"flex items-center justify-between gap-4 bg-[#F8F7F3] dark:bg-zinc-800/70 border border-[#E2DFD7] dark:border-zinc-700 px-4 py-3 rounded-xl transition-all";
-			autoBadge.classList.add("hidden");
-			autoSubtitle.textContent = "Kontrol manual aktif";
-			autoSubtitle.className = "text-[11px] text-zinc-500 dark:text-zinc-400";
-			autoLightsIcon.className =
-				"w-9 h-9 rounded-lg bg-white dark:bg-zinc-900 border border-[#E2DFD7] dark:border-zinc-700 flex items-center justify-center text-zinc-500 dark:text-zinc-400 transition-all";
+				"flex items-center justify-between gap-4 bg-[#F8F7F3] dark:bg-zinc-800/70 border border-[#E2DFD7] dark:border-zinc-700 px-4 sm:px-5 py-3.5 rounded-xl transition-all";
+			autoIcon.className =
+				"w-10 h-10 rounded-lg bg-white dark:bg-zinc-900 border border-[#E2DFD7] dark:border-zinc-700 flex items-center justify-center text-zinc-500 dark:text-zinc-400 transition-all shrink-0";
+			autoPill.classList.add("hidden");
+			autoSub.textContent = "Kontrol manual tiap ruangan";
+			autoSub.className = "text-xs text-zinc-500 dark:text-zinc-400";
+			lockedBadge.classList.add("hidden");
+			lockedBadge.classList.remove("inline-flex");
 		}
 	}
 
@@ -189,41 +189,33 @@
 		ns.ROOM_KEYS.forEach((key) => {
 			const isLit = isAuto ? s.isNight : s.rooms[key];
 
-			// Switch Card
+			// Room Switch Card
 			const inputEl = document.getElementById(`input-${key}`);
-			const cardEl = document.getElementById(`switch-card-${key}`);
-			const iconEl = document.getElementById(`switch-icon-${key}`);
-			const statusEl = document.getElementById(`switch-status-${key}`);
+			const cardEl = document.getElementById(`card-room-${key}`);
+			const iconBox = document.getElementById(`icon-box-${key}`);
+			const statusEl = document.getElementById(`status-room-${key}`);
 
 			inputEl.checked = isLit;
 			inputEl.disabled = isAuto;
 
 			if (isLit) {
-				cardEl.className =
-					"rounded-xl bg-amber-50/75 dark:bg-amber-950/35 border border-amber-300 dark:border-amber-700 p-4 flex items-center justify-between transition-all";
-				iconEl.className =
+				cardEl.className = `${key === "garasi" ? "sm:col-span-2 xl:col-span-2 " : ""}rounded-xl bg-amber-50/75 dark:bg-amber-950/35 border border-amber-300 dark:border-amber-700 p-4 flex items-center justify-between transition-all`;
+				iconBox.className =
 					"w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/50 border border-amber-300 dark:border-amber-700 flex items-center justify-center text-amber-700 dark:text-amber-300 transition-all shrink-0";
-				statusEl.textContent = isAuto
-					? "Otomatis • Menyala"
-					: key === "garasi"
-						? "2 Lampu • Menyala"
-						: "Menyala";
-				statusEl.className = "text-xs font-medium text-amber-700 dark:text-amber-300";
+				statusEl.textContent =
+					key === "garasi" ? "2 Titik Lampu • Menyala" : "Menyala";
+				statusEl.className =
+					"text-xs font-medium text-amber-700 dark:text-amber-300 truncate";
 			} else {
-				cardEl.className =
-					"rounded-xl bg-[#FAF9F5] dark:bg-zinc-800/60 border border-[#E2DFD7] dark:border-zinc-700 p-4 flex items-center justify-between transition-all";
-				iconEl.className =
+				cardEl.className = `${key === "garasi" ? "sm:col-span-2 xl:col-span-2 " : ""}rounded-xl bg-[#FAF9F5] dark:bg-zinc-800/60 border border-[#E2DFD7] dark:border-zinc-700 p-4 flex items-center justify-between transition-all`;
+				iconBox.className =
 					"w-10 h-10 rounded-lg bg-white dark:bg-zinc-900 border border-[#E2DFD7] dark:border-zinc-700 flex items-center justify-center text-zinc-400 transition-all shrink-0";
-				statusEl.textContent = isAuto
-					? "Otomatis • Mati"
-					: key === "garasi"
-						? "2 Lampu • Mati"
-						: "Mati";
-				statusEl.className = "text-xs text-zinc-500 dark:text-zinc-400";
+				statusEl.textContent =
+					key === "garasi" ? "2 Titik Lampu • Mati" : "Mati";
+				statusEl.className = "text-xs text-zinc-500 dark:text-zinc-400 truncate";
 			}
 
-			if (isAuto) cardEl.classList.add("opacity-70");
-			else cardEl.classList.remove("opacity-70");
+			cardEl.classList.toggle("opacity-65", isAuto);
 
 			// Floorplan Tile
 			const roomCard = document.getElementById(`room-${key}`);
@@ -261,100 +253,187 @@
 		});
 	}
 
-	function updateAmbientVisual(roomId, isOn, controlPrefix) {
-		const mapCard = document.getElementById(`room-${roomId}`);
-		const mapAmbientIcon = document.getElementById(`icon-ambient-${roomId}`);
-		const switchCard = document.getElementById(`switch-card-${controlPrefix}`);
-		const switchIcon = document.getElementById(`switch-icon-${controlPrefix}`);
-		const switchStatus = document.getElementById(`switch-status-${controlPrefix}`);
-		const switchInput = document.getElementById(`input-${controlPrefix}`);
+	function renderRgbVisual(roomKey, isOn, prefix) {
+		const mapCard = document.getElementById(`room-${roomKey}`);
+		const mapIcon = document.getElementById(`icon-ambient-${roomKey}`);
+		const card = document.getElementById(`card-${prefix}`);
+		const iconBox = document.getElementById(`icon-box-${prefix}`);
+		const status = document.getElementById(`status-${prefix}`);
+		const input = document.getElementById(`input-${prefix}`);
 
-		if (!switchInput) return;
-		switchInput.checked = isOn;
+		if (!input) return;
+		input.checked = isOn;
 
 		if (isOn) {
 			if (mapCard) mapCard.classList.add("ambient-on");
-			if (mapAmbientIcon) {
-				mapAmbientIcon.setAttribute("class", "w-4 h-4 ambient-icon-on transition-colors");
+			if (mapIcon) {
+				mapIcon.setAttribute(
+					"class",
+					"w-4 h-4 ambient-icon-on transition-colors",
+				);
 			}
-			switchCard.className =
+			card.className =
 				"rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-300 dark:border-sky-800 p-4 flex items-center justify-between transition-all ambient-on";
-			switchIcon.className =
+			iconBox.className =
 				"w-10 h-10 rounded-lg bg-sky-100/80 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 flex items-center justify-center ambient-icon-on transition-all shrink-0";
-			switchStatus.textContent = "Menyala • Warna Ambient";
-			switchStatus.className = "text-xs font-medium text-blue-700 dark:text-blue-400";
+			status.textContent = "Menyala • Warna Ambien";
+			status.className =
+				"text-xs font-medium text-blue-700 dark:text-blue-400";
 		} else {
 			if (mapCard) mapCard.classList.remove("ambient-on");
-			if (mapAmbientIcon) {
-				mapAmbientIcon.setAttribute("class", "w-4 h-4 text-zinc-300 dark:text-zinc-600 transition-colors");
+			if (mapIcon) {
+				mapIcon.setAttribute(
+					"class",
+					"w-4 h-4 text-zinc-300 dark:text-zinc-600 transition-colors",
+				);
 			}
-			switchCard.className =
+			card.className =
 				"rounded-xl bg-[#FAF9F5] dark:bg-zinc-800/60 border border-[#E2DFD7] dark:border-zinc-700 p-4 flex items-center justify-between transition-all";
-			switchIcon.className =
+			iconBox.className =
 				"w-10 h-10 rounded-lg bg-white dark:bg-zinc-900 border border-[#E2DFD7] dark:border-zinc-700 flex items-center justify-center text-zinc-400 transition-all shrink-0";
-			switchStatus.textContent = "Mati";
-			switchStatus.className = "text-xs text-zinc-500 dark:text-zinc-400";
+			status.textContent = "Mati";
+			status.className = "text-xs text-zinc-500 dark:text-zinc-400";
 		}
 	}
 
-	function renderAmbientRGB(s) {
-		updateAmbientVisual("tamu", Boolean(s.rgbTamu), "rgb-tamu");
-		updateAmbientVisual("garasi", Boolean(s.rgbGarasi), "rgb-garasi");
-	}
-
-	function renderDoorbell(s) {
-		const bellBtn = document.getElementById("btn-doorbell");
-		const bellBtnLabel = document.getElementById("btn-doorbell-label");
-		const bellCard = document.getElementById("bell-status-card");
-		const bellCircle = document.getElementById("bell-icon-circle");
-		const bellText = document.getElementById("bell-status-text");
-		const wave1 = document.getElementById("bell-wave-1");
-		const wave2 = document.getElementById("bell-wave-2");
+	ns.renderSpeakerUI = function () {
+		const s = ns.state;
+		const isOverheat = s.temp >= s.threshold;
+		const wallBox = document.getElementById("garage-wall-speaker");
+		const circle = document.getElementById("speaker-icon-circle");
+		const iconBell = document.getElementById("speaker-icon-bell");
+		const iconAlert = document.getElementById("speaker-icon-alert");
+		const status = document.getElementById("speaker-status-text");
+		const wave1 = document.getElementById("speaker-wave-1");
+		const wave2 = document.getElementById("speaker-wave-2");
+		const btn = document.getElementById("btn-doorbell");
+		const btnLabel = document.getElementById("btn-doorbell-label");
 
 		if (s.doorbellActive) {
-			if (bellBtn) {
-				bellBtn.classList.add("ring-4", "ring-blue-500/30");
-			}
-			if (bellBtnLabel) {
-				bellBtnLabel.textContent = "Ding-Dong! Berbunyi...";
-			}
-			if (bellCard) {
-				bellCard.className =
+			if (wallBox) {
+				wallBox.className =
 					"mt-4 p-2.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-300 dark:border-blue-800 flex items-center gap-2.5 transition-all";
 			}
-			if (bellCircle) {
-				bellCircle.className =
+			if (circle) {
+				circle.className =
 					"relative z-10 w-8 h-8 rounded-md bg-blue-600 flex items-center justify-center text-white shrink-0 transition-all";
 			}
-			if (bellText) {
-				bellText.textContent = "Berbunyi!";
-				bellText.className = "text-[11px] font-semibold text-blue-700 dark:text-blue-300 truncate";
+			if (iconBell) iconBell.classList.remove("hidden");
+			if (iconAlert) iconAlert.classList.add("hidden");
+			if (status) {
+				status.textContent = "Bel Berbunyi!";
+				status.className =
+					"text-[11px] font-semibold text-blue-700 dark:text-blue-300 truncate";
 			}
-			if (wave1) wave1.classList.remove("hidden");
-			if (wave2) wave2.classList.remove("hidden");
+			if (wave1) {
+				wave1.className =
+					"absolute inset-0 rounded-md border-2 border-blue-500 sound-wave-ring";
+			}
+			if (wave2) {
+				wave2.className =
+					"absolute inset-0 rounded-md border-2 border-sky-400 sound-wave-ring";
+			}
+			if (btn) btn.classList.add("ring-4", "ring-blue-500/30");
+			if (btnLabel) btnLabel.textContent = "Ding-Dong! Berbunyi...";
+		} else if (isOverheat) {
+			if (wallBox) {
+				wallBox.className =
+					"mt-4 p-2.5 rounded-lg bg-red-50 dark:bg-red-950/60 border border-red-300 dark:border-red-800 flex items-center gap-2.5 transition-all";
+			}
+			if (circle) {
+				circle.className =
+					"relative z-10 w-8 h-8 rounded-md bg-red-600 flex items-center justify-center text-white shrink-0 transition-all";
+			}
+			if (iconBell) iconBell.classList.add("hidden");
+			if (iconAlert) iconAlert.classList.remove("hidden");
+			if (status) {
+				status.textContent = "Peringatan Suhu!";
+				status.className =
+					"text-[11px] font-semibold text-red-700 dark:text-red-300 truncate";
+			}
+			if (wave1) {
+				wave1.className =
+					"absolute inset-0 rounded-md border-2 border-red-500 sound-wave-ring";
+			}
+			if (wave2) {
+				wave2.className =
+					"absolute inset-0 rounded-md border-2 border-rose-400 sound-wave-ring";
+			}
+			if (btn) btn.classList.remove("ring-4", "ring-blue-500/30");
+			if (btnLabel) btnLabel.textContent = "Bunyikan Bel Rumah";
 		} else {
-			if (bellBtn) {
-				bellBtn.classList.remove("ring-4", "ring-blue-500/30");
-			}
-			if (bellBtnLabel) {
-				bellBtnLabel.textContent = "Bunyikan Bel Rumah";
-			}
-			if (bellCard) {
-				bellCard.className =
+			if (wallBox) {
+				wallBox.className =
 					"mt-4 p-2.5 rounded-lg bg-[#F8F7F3] dark:bg-zinc-800/80 border border-[#E2DFD7] dark:border-zinc-700 flex items-center gap-2.5 transition-all";
 			}
-			if (bellCircle) {
-				bellCircle.className =
+			if (circle) {
+				circle.className =
 					"relative z-10 w-8 h-8 rounded-md bg-white dark:bg-zinc-900 border border-[#E2DFD7] dark:border-zinc-700 flex items-center justify-center text-zinc-500 dark:text-zinc-400 shrink-0 transition-all";
 			}
-			if (bellText) {
-				bellText.textContent = "Siaga";
-				bellText.className = "text-[11px] text-zinc-500 dark:text-zinc-400 truncate";
+			if (iconBell) iconBell.classList.remove("hidden");
+			if (iconAlert) iconAlert.classList.add("hidden");
+			if (status) {
+				status.textContent = "Siaga";
+				status.className =
+					"text-[11px] text-zinc-500 dark:text-zinc-400 truncate";
 			}
 			if (wave1) wave1.classList.add("hidden");
 			if (wave2) wave2.classList.add("hidden");
+			if (btn) btn.classList.remove("ring-4", "ring-blue-500/30");
+			if (btnLabel) btnLabel.textContent = "Bunyikan Bel Rumah";
 		}
-	}
+	};
+
+	ns.renderClimateUI = function () {
+		const s = ns.state;
+		const isOverheat = s.temp >= s.threshold;
+
+		document.getElementById("readout-temp").textContent = s.temp.toFixed(1);
+		document.getElementById("readout-humidity").textContent = s.humidity;
+		document.getElementById("map-dapur-temp").textContent =
+			`${s.temp.toFixed(1)}°C`;
+
+		document.getElementById("slider-threshold").value = s.threshold;
+		document.getElementById("label-threshold").textContent = `${s.threshold}°C`;
+		document.getElementById("slider-sim-temp").value = Math.min(
+			50,
+			Math.max(20, s.temp),
+		);
+		document.getElementById("label-sim-temp").textContent =
+			`${s.temp.toFixed(1)}°C`;
+
+		const banner = document.getElementById("kitchen-safety-banner");
+		const iconOk = document.getElementById("kitchen-safety-icon-ok");
+		const iconAlert = document.getElementById("kitchen-safety-icon-alert");
+		const bannerText = document.getElementById("kitchen-safety-text");
+		const mapTempPill = document.getElementById("map-dapur-temp-pill");
+		const climateCard = document.getElementById("kitchen-climate-card");
+
+		if (isOverheat) {
+			banner.className =
+				"mb-4 px-3.5 py-2.5 rounded-lg bg-red-50 dark:bg-red-950/60 border border-red-300 dark:border-red-800 flex items-center gap-2.5 text-red-700 dark:text-red-300 text-xs font-semibold animate-pulse transition-all";
+			if (iconOk) iconOk.classList.add("hidden");
+			if (iconAlert) iconAlert.classList.remove("hidden");
+			bannerText.textContent = "Peringatan: Suhu Dapur Tinggi!";
+			mapTempPill.className =
+				"mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono-num font-semibold bg-red-100 dark:bg-red-950/80 text-red-700 dark:text-red-300 border border-red-300 dark:border-red-700 animate-pulse transition-all";
+			climateCard.classList.add("safety-alert-active");
+		} else {
+			banner.className =
+				"mb-4 px-3.5 py-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 flex items-center gap-2.5 text-emerald-800 dark:text-emerald-300 text-xs font-semibold transition-all";
+			if (iconOk) iconOk.classList.remove("hidden");
+			if (iconAlert) iconAlert.classList.add("hidden");
+			bannerText.textContent = "Kondisi Dapur Aman";
+			mapTempPill.className =
+				"mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono-num font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 transition-all";
+			climateCard.classList.remove("safety-alert-active");
+		}
+
+		if (typeof ns.manageOverheatAudio === "function") {
+			ns.manageOverheatAudio(isOverheat);
+		}
+		ns.renderSpeakerUI();
+	};
 
 	ns.renderUI = function () {
 		const s = ns.state;
@@ -364,10 +443,11 @@
 		const allLit = activeCount === ns.ROOM_KEYS.length;
 
 		renderConnectionStatus(s);
-		renderMasterSwitches(s, activeCount, allLit);
+		renderMasterControls(s, activeCount, allLit);
 		renderAmbianceControls(s);
 		renderRooms(s);
-		renderAmbientRGB(s);
-		renderDoorbell(s);
+		renderRgbVisual("tamu", Boolean(s.rgbTamu), "rgb-tamu");
+		renderRgbVisual("garasi", Boolean(s.rgbGarasi), "rgb-garasi");
+		ns.renderClimateUI();
 	};
 })(window.AuraHome);
