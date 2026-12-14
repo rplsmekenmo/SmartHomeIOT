@@ -13,7 +13,12 @@
 		<meta name="apple-mobile-web-app-title" content="SMARTNEST" />
 		<link rel="manifest" href="manifest.webmanifest" />
 		<link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
-		<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+		<link
+			rel="icon"
+			type="image/png"
+			sizes="192x192"
+			href="icons/icon-192.png"
+		/>
 		<link rel="apple-touch-icon" href="icons/icon-192.png" />
 		<title>SMARTNEST — Smart Home Control</title>
 
@@ -30,7 +35,7 @@
 			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap"
 			rel="stylesheet"
 			media="print"
-			onload="this.media='all'"
+			onload="this.media = 'all'"
 		/>
 
 		<!-- Lucide Icons -->
@@ -170,7 +175,9 @@
 								<i data-lucide="sun" class="w-4 h-4"></i>
 							</div>
 							<div>
-								<h2 class="font-semibold text-sm text-zinc-900 dark:text-zinc-100">
+								<h2
+									class="font-semibold text-sm text-zinc-900 dark:text-zinc-100"
+								>
 									Semua Lampu
 								</h2>
 								<p
@@ -181,7 +188,9 @@
 								</p>
 							</div>
 						</div>
-						<label class="relative inline-flex items-center cursor-pointer shrink-0">
+						<label
+							class="relative inline-flex items-center cursor-pointer shrink-0"
+						>
 							<input
 								id="toggle-all-lights"
 								type="checkbox"
@@ -208,7 +217,9 @@
 							</div>
 							<div>
 								<div class="flex items-center gap-2">
-									<h2 class="font-semibold text-sm text-zinc-900 dark:text-zinc-100">
+									<h2
+										class="font-semibold text-sm text-zinc-900 dark:text-zinc-100"
+									>
 										Pencahayaan Otomatis
 									</h2>
 									<span
@@ -226,7 +237,9 @@
 								</p>
 							</div>
 						</div>
-						<label class="relative inline-flex items-center cursor-pointer shrink-0">
+						<label
+							class="relative inline-flex items-center cursor-pointer shrink-0"
+						>
 							<input
 								id="toggle-auto-lights"
 								type="checkbox"
@@ -249,7 +262,9 @@
 				>
 					<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
 						<div>
-							<h2 class="font-semibold text-base text-zinc-900 dark:text-zinc-100">
+							<h2
+								class="font-semibold text-base text-zinc-900 dark:text-zinc-100"
+							>
 								Denah Rumah Interaktif
 							</h2>
 							<p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
@@ -301,11 +316,6 @@
 									>
 										<polyline points="4,26 200,3 396,26" />
 									</svg>
-									<span
-										class="absolute bottom-0 text-[10px] tracking-widest uppercase text-zinc-400 dark:text-zinc-500 font-medium"
-									>
-										Lantai 2
-									</span>
 								</div>
 
 								<!-- LANTAI 2: KAMAR 1 & KAMAR 2 -->
@@ -318,7 +328,9 @@
 									>
 										<div class="flex items-start justify-between gap-2">
 											<div>
-												<h3 class="room-title font-semibold text-sm text-zinc-900">
+												<h3
+													class="room-title font-semibold text-sm text-zinc-900"
+												>
 													Kamar 1
 												</h3>
 												<p class="room-meta text-[11px] text-zinc-500">
@@ -366,7 +378,9 @@
 									>
 										<div class="flex items-start justify-between gap-2">
 											<div>
-												<h3 class="room-title font-semibold text-sm text-zinc-900">
+												<h3
+													class="room-title font-semibold text-sm text-zinc-900"
+												>
 													Kamar 2
 												</h3>
 												<p class="room-meta text-[11px] text-zinc-500">
@@ -409,7 +423,9 @@
 									>
 										<div class="flex items-start justify-between gap-2">
 											<div>
-												<h3 class="room-title font-semibold text-sm text-zinc-900">
+												<h3
+													class="room-title font-semibold text-sm text-zinc-900"
+												>
 													Dapur
 												</h3>
 												<span
@@ -448,7 +464,9 @@
 									>
 										<div class="flex items-start justify-between gap-2">
 											<div>
-												<h3 class="room-title font-semibold text-sm text-zinc-900">
+												<h3
+													class="room-title font-semibold text-sm text-zinc-900"
+												>
 													Ruang Tamu
 												</h3>
 												<p class="room-meta text-[11px] text-zinc-500">
@@ -504,7 +522,9 @@
 									<div>
 										<div class="flex items-start justify-between gap-2">
 											<div>
-												<h3 class="room-title font-semibold text-sm text-zinc-900">
+												<h3
+													class="room-title font-semibold text-sm text-zinc-900"
+												>
 													Garasi
 												</h3>
 												<p class="room-meta text-[11px] text-zinc-500">
@@ -675,10 +695,7 @@
 										class="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 mb-1"
 									>
 										<span>Kelembaban</span>
-										<i
-											data-lucide="droplets"
-											class="w-4 h-4 text-blue-600"
-										></i>
+										<i data-lucide="droplets" class="w-4 h-4 text-blue-600"></i>
 									</div>
 									<div class="flex items-baseline gap-1">
 										<span
@@ -815,7 +832,9 @@
 					<div class="panel-surface rounded-xl p-5 sm:p-6">
 						<div class="flex items-center justify-between gap-3 mb-4">
 							<div>
-								<h2 class="font-semibold text-base text-zinc-900 dark:text-zinc-100">
+								<h2
+									class="font-semibold text-base text-zinc-900 dark:text-zinc-100"
+								>
 									Bel Rumah
 								</h2>
 								<p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
@@ -850,7 +869,9 @@
 						class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-4 border-b border-[#E2DFD7] dark:border-zinc-700"
 					>
 						<div>
-							<h2 class="font-semibold text-base text-zinc-900 dark:text-zinc-100">
+							<h2
+								class="font-semibold text-base text-zinc-900 dark:text-zinc-100"
+							>
 								Lampu Utama Ruangan
 							</h2>
 							<p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
@@ -1079,7 +1100,9 @@
 					class="lg:col-span-4 panel-surface rounded-xl p-5 sm:p-6 flex flex-col justify-between"
 				>
 					<div class="mb-4 pb-4 border-b border-[#E2DFD7] dark:border-zinc-700">
-						<h2 class="font-semibold text-base text-zinc-900 dark:text-zinc-100">
+						<h2
+							class="font-semibold text-base text-zinc-900 dark:text-zinc-100"
+						>
 							Pencahayaan Ambien
 						</h2>
 						<p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
@@ -1101,7 +1124,9 @@
 									<i data-lucide="sparkles" class="w-4 h-4"></i>
 								</div>
 								<div>
-									<h3 class="font-semibold text-sm text-zinc-900 dark:text-zinc-100">
+									<h3
+										class="font-semibold text-sm text-zinc-900 dark:text-zinc-100"
+									>
 										RGB Ruang Tamu
 									</h3>
 									<p
@@ -1140,7 +1165,9 @@
 									<i data-lucide="sparkles" class="w-4 h-4"></i>
 								</div>
 								<div>
-									<h3 class="font-semibold text-sm text-zinc-900 dark:text-zinc-100">
+									<h3
+										class="font-semibold text-sm text-zinc-900 dark:text-zinc-100"
+									>
 										RGB Garasi
 									</h3>
 									<p
