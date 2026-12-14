@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMARTNEST — Smart Home Control</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            display: ['"Space Grotesk"', '"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#070B14',
+            surface: '#0F1626',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #070B14;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.09) 0%, transparent 38%),
+        radial-gradient(circle at 88% 85%, rgba(168, 85, 247, 0.08) 0%, transparent 40%);
+      color: #F1F5F9;
+      overflow-x: hidden;
+    }
+
+    .glass-panel {
+      background: rgba(15, 22, 38, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow: 0 20px 45px -18px rgba(0, 0, 0, 0.7);
+    }
+
+    .room-card {
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .room-card:hover {
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    /* Warm White Lighting Glow */
+    .room-illuminated {
+      background: radial-gradient(circle at 50% 22%, rgba(254, 243, 199, 0.28) 0%, rgba(251, 191, 36, 0.1) 62%, rgba(15, 22, 38, 0.7) 100%) !important;
+      border-color: rgba(252, 211, 77, 0.65) !important;
+      box-shadow: inset 0 0 32px rgba(251, 191, 36, 0.2), 0 0 22px rgba(251, 191, 36, 0.14);
+    }
+
+    /* Animated Multicolor RGB Ambient Glow */
+    @keyframes rgbAmbientShift {
+      0%   { box-shadow: inset 0 0 28px rgba(56, 189, 248, 0.32), 0 0 22px rgba(56, 189, 248, 0.22); border-color: rgba(56, 189, 248, 0.8); }
+      33%  { box-shadow: inset 0 0 28px rgba(244, 114, 182, 0.32), 0 0 22px rgba(244, 114, 182, 0.22); border-color: rgba(244, 114, 182, 0.8); }
+      66%  { box-shadow: inset 0 0 28px rgba(167, 139, 250, 0.32), 0 0 22px rgba(167, 139, 250, 0.22); border-color: rgba(167, 139, 250, 0.8); }
+      100% { box-shadow: inset 0 0 28px rgba(56, 189, 248, 0.32), 0 0 22px rgba(56, 189, 248, 0.22); border-color: rgba(56, 189, 248, 0.8); }
+    }
+    .rgb-ambient-active {
+      animation: rgbAmbientShift 4.8s ease-in-out infinite;
+    }
+
+    @keyframes rgbIconShift {
+      0%   { color: #38BDF8; }
+      33%  { color: #F472B6; }
+      66%  { color: #A78BFA; }
+      100% { color: #38BDF8; }
+    }
+    .rgb-icon-active {
+      animation: rgbIconShift 4.8s ease-in-out infinite;
+    }
+
+    /* Sound Wave Ripple for Garage Inner Wall Speaker */
+    @keyframes soundWavePulse {
+      0%   { transform: scale(0.85); opacity: 0.9; }
+      100% { transform: scale(2.5); opacity: 0; }
+    }
+    .sound-wave-ring {
+      animation: soundWavePulse 1.1s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      height: 16px;
+      width: 16px;
+      border-radius: 9999px;
+      background: #38BDF8;
+      border: 2px solid #070B14;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-400/30 selection:text-sky-100">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+  <!-- 1. TOP HEADER -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-white/10 px-4 sm:px-8 py-4">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <!-- Brand & Subtitle -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400/20 via-cyan-400/15 to-indigo-500/20 border border-white/15 flex items-center justify-center shadow-inner">
+          <i class="bi bi-house-heart-fill text-sky-300 text-xl"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h1 class="font-display font-bold text-lg sm:text-xl tracking-tight text-white">SMARTNEST</h1>
+            <span id="header-clock" class="font-display text-xs text-slate-300 bg-white/5 px-2.5 py-0.5 rounded-full border border-white/10">12:00</span>
+          </div>
+          <p id="header-greeting" class="text-xs text-slate-400">Smart Home Control • Selamat Datang</p>
+        </div>
+      </div>
+
+      <!-- Right Actions: Status, Quick Doorbell, Audio Mute -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Subtle Connection Badge -->
+        <div id="connection-pill" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-200 text-xs font-medium transition-all">
+          <span id="connection-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="connection-text">Mode Simulasi</span>
+        </div>
+
+        <!-- Quick Access Doorbell -->
+        <button onclick="ringDoorbell()" class="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-full bg-sky-400/15 hover:bg-sky-400/25 border border-sky-400/35 text-sky-200 text-xs font-semibold transition active:scale-95">
+          <i class="bi bi-bell-fill text-sky-300"></i>
+          <span>Bel Rumah</span>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button onclick="toggleSound()" title="Aktifkan/Bisukan Suara" class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition">
+          <i id="header-sound-icon" class="bi bi-volume-up-fill text-sm text-sky-300"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 py-6 space-y-6">
+
+    <!-- 2. MASTER CONTROL BAR (Semua Lampu di Kiri, Pencahayaan Otomatis di Kanan) -->
+    <section class="glass-panel rounded-3xl p-4 sm:p-5">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- KIRI: Switch Semua Lampu -->
+        <div id="master-all-box" class="flex items-center justify-between gap-4 bg-slate-950/70 border border-white/10 px-4 sm:px-5 py-3.5 rounded-2xl transition-all">
+          <div class="flex items-center gap-3.5">
+            <div id="master-all-icon" class="w-11 h-11 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 transition-all">
+              <i class="bi bi-brightness-high-fill text-lg"></i>
+            </div>
+            <div>
+              <h2 class="font-display font-semibold text-sm sm:text-base text-white">Semua Lampu</h2>
+              <p id="master-all-subtitle" class="text-xs text-slate-400">Seluruh lampu ruangan padam</p>
+            </div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input id="toggle-all-lights" type="checkbox" class="sr-only peer" onchange="toggleAllLights(this.checked)" />
+            <div class="w-12 h-6 bg-slate-800 rounded-full peer peer-checked:after:translate-x-6 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400 border border-white/15"></div>
+          </label>
+        </div>
+
+        <!-- KANAN: Switch Pencahayaan Otomatis -->
+        <div id="master-auto-box" class="flex items-center justify-between gap-4 bg-slate-950/70 border border-white/10 px-4 sm:px-5 py-3.5 rounded-2xl transition-all">
+          <div class="flex items-center gap-3.5">
+            <div id="master-auto-icon" class="w-11 h-11 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 transition-all">
+              <i class="bi bi-magic text-lg"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="font-display font-semibold text-sm sm:text-base text-white">Pencahayaan Otomatis</h2>
+                <span id="auto-active-pill" class="hidden px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-400/15 text-sky-300 border border-sky-400/30">Aktif</span>
+              </div>
+              <p id="master-auto-subtitle" class="text-xs text-slate-400">Kontrol manual tiap ruangan</p>
+            </div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input id="toggle-auto-lights" type="checkbox" class="sr-only peer" onchange="toggleAutoLighting(this.checked)" />
+            <div class="w-12 h-6 bg-slate-800 rounded-full peer peer-checked:after:translate-x-6 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sky-400 border border-white/15"></div>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. DENAH RUMAH INTERAKTIF (7 Kolom) & IKLIM + KEAMANAN DAPUR (5 Kolom) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- DENAH RUMAH INTERAKTIF -->
+      <section class="lg:col-span-7 glass-panel rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-display font-bold text-base sm:text-lg text-white">Denah Rumah Interaktif</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Sentuh ruangan untuk menyalakan atau mematikan lampu utama</p>
+          </div>
+
+          <!-- Tombol Simulasi Cahaya Kamar 1 (Muncul saat Mode Otomatis Aktif di Mode Simulasi) -->
+          <button id="btn-sim-light" onclick="toggleSimulatedDarkness()" class="hidden items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold bg-amber-400/15 text-amber-200 border border-amber-300/35 hover:bg-amber-400/25 transition active:scale-95">
+            <i id="icon-sim-light" class="bi bi-sun-fill text-amber-300"></i>
+            <span id="text-sim-light">Simulasi Gelap di Kamar 1</span>
+          </button>
+        </div>
+
+        <!-- ARSITEKTUR DENAH 2D -->
+        <div class="bg-slate-950/80 border border-white/10 rounded-2xl p-3.5 sm:p-5 select-none">
+          <div class="grid grid-cols-12 gap-3 items-end">
+
+            <!-- BANGUNAN UTAMA (Lantai 2 & Lantai 1) -->
+            <div class="col-span-12 sm:col-span-8 flex flex-col gap-2.5">
+              <!-- Atap Rumah Utama -->
+              <div class="h-6 w-full relative flex items-center justify-center">
+                <svg viewBox="0 0 400 30" class="w-full h-full stroke-white/20 fill-none" stroke-width="2">
+                  <polyline points="6,28 200,3 394,28" />
+                </svg>
+                <span class="absolute bottom-0 text-[10px] tracking-widest uppercase text-slate-400 font-medium">Lantai 2</span>
+              </div>
+
+              <!-- LANTAI 2: KAMAR 1 & KAMAR 2 -->
+              <div class="grid grid-cols-2 gap-2.5">
+                <!-- Kamar 1 -->
+                <div id="map-room-kamar1" onclick="toggleRoomFromMap('kamar1')" class="room-card cursor-pointer rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 min-h-[124px] flex flex-col justify-between">
+                  <div class="flex items-start justify-between">
+                    <div>
+                      <h3 class="font-display font-semibold text-sm sm:text-base text-white">Kamar 1</h3>
+                      <p id="map-kamar1-sub" class="text-[11px] text-slate-400">Kamar Utama</p>
+                    </div>
+                    <i id="map-icon-kamar1" class="bi bi-lightbulb text-lg text-slate-500 transition-colors"></i>
+                  </div>
+                  <div class="pt-3 border-t border-white/10 flex items-center justify-between text-[11px]">
+                    <span id="map-light-badge" class="flex items-center gap-1 text-amber-300 font-medium">
+                      <i class="bi bi-sun-fill"></i> Terang
+                    </span>
+                    <span id="map-label-kamar1" class="font-semibold text-slate-500">Mati</span>
+                  </div>
+                </div>
+
+                <!-- Kamar 2 -->
+                <div id="map-room-kamar2" onclick="toggleRoomFromMap('kamar2')" class="room-card cursor-pointer rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 min-h-[124px] flex flex-col justify-between">
+                  <div class="flex items-start justify-between">
+                    <div>
+                      <h3 class="font-display font-semibold text-sm sm:text-base text-white">Kamar 2</h3>
+                      <p class="text-[11px] text-slate-400">Kamar Tidur</p>
+                    </div>
+                    <i id="map-icon-kamar2" class="bi bi-lightbulb text-lg text-slate-500 transition-colors"></i>
+                  </div>
+                  <div class="pt-3 border-t border-white/10 flex items-center justify-between text-[11px]">
+                    <span class="text-slate-400">Lampu Utama</span>
+                    <span id="map-label-kamar2" class="font-semibold text-slate-500">Mati</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sekat Lantai -->
+              <div class="h-1 rounded-full bg-white/10"></div>
+
+              <!-- LANTAI 1: DAPUR & RUANG TAMU -->
+              <div class="grid grid-cols-2 gap-2.5">
+                <!-- Dapur -->
+                <div id="map-room-dapur" onclick="toggleRoomFromMap('dapur')" class="room-card cursor-pointer rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 min-h-[124px] flex flex-col justify-between">
+                  <div class="flex items-start justify-between">
+                    <div>
+                      <h3 class="font-display font-semibold text-sm sm:text-base text-white">Dapur</h3>
+                      <span id="map-dapur-temp-pill" class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 transition-all">
+                        <i class="bi bi-thermometer-half"></i> <span id="map-dapur-temp">28.0°C</span>
+                      </span>
+                    </div>
+                    <i id="map-icon-dapur" class="bi bi-lightbulb text-lg text-slate-500 transition-colors"></i>
+                  </div>
+                  <div class="pt-3 border-t border-white/10 flex items-center justify-between text-[11px]">
+                    <span class="text-slate-400">Lampu Dapur</span>
+                    <span id="map-label-dapur" class="font-semibold text-slate-500">Mati</span>
+                  </div>
+                </div>
+
+                <!-- Ruang Tamu -->
+                <div id="map-room-tamu" onclick="toggleRoomFromMap('tamu')" class="room-card cursor-pointer rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 min-h-[124px] flex flex-col justify-between">
+                  <div class="flex items-start justify-between">
+                    <div>
+                      <h3 class="font-display font-semibold text-sm sm:text-base text-white">Ruang Tamu</h3>
+                      <p class="text-[11px] text-slate-400">Ruang Keluarga</p>
+                    </div>
+                    <i id="map-icon-tamu" class="bi bi-lightbulb text-lg text-slate-500 transition-colors"></i>
+                  </div>
+                  <div class="pt-3 border-t border-white/10 flex items-center justify-between text-[11px]">
+                    <span class="text-slate-400">Lampu Tamu</span>
+                    <span id="map-label-tamu" class="font-semibold text-slate-500">Mati</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- GARASI (Samping Kanan) -->
+            <div class="col-span-12 sm:col-span-4 flex flex-col gap-2">
+              <div class="h-5 w-full hidden sm:flex items-end">
+                <svg viewBox="0 0 200 22" class="w-full h-full stroke-white/20 fill-none" stroke-width="2">
+                  <line x1="2" y1="3" x2="198" y2="20" />
+                </svg>
+              </div>
+
+              <div id="map-room-garasi" onclick="toggleRoomFromMap('garasi')" class="room-card relative cursor-pointer rounded-2xl border border-white/10 bg-white/[0.03] p-4 min-h-[170px] sm:min-h-[264px] flex flex-col justify-between">
+                <div>
+                  <div class="flex items-start justify-between">
+                    <div>
+                      <h3 class="font-display font-semibold text-sm sm:text-base text-white">Garasi</h3>
+                      <p class="text-[11px] text-slate-400">1 Lampu &amp; 2 RGB</p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <i id="map-rgb-garasi1" class="bi bi-stars text-base text-slate-600 transition-colors"></i>
+                      <i id="map-rgb-garasi2" class="bi bi-stars text-base text-slate-600 transition-colors"></i>
+                      <i id="map-icon-garasi" class="bi bi-lightbulb text-lg text-slate-500 transition-colors"></i>
+                    </div>
+                  </div>
+                  <div class="pt-3 border-t border-white/10 flex items-center justify-between text-[11px]">
+                    <span class="text-slate-400">Lampu Tamu</span>
+                    <span id="map-label-tamu" class="font-semibold text-slate-500">Mati</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- GARASI (Samping Kanan) -->
+            <div class="col-span-12 sm:col-span-4 flex flex-col gap-2">
+              <div class="h-5 w-full hidden sm:flex items-end">
+                <svg viewBox="0 0 200 22" class="w-full h-full stroke-white/20 fill-none" stroke-width="2">
+                  <line x1="2" y1="3" x2="198" y2="20" />
+                </svg>
+              </div>
+
+              <div id="map-room-garasi" onclick="toggleRoomFromMap('garasi')" class="room-card relative cursor-pointer rounded-2xl border border-white/10 bg-white/[0.03] p-4 min-h-[170px] sm:min-h-[264px] flex flex-col justify-between">
+                <div>
+                  <div class="flex items-start justify-between">
+                    <div>
+                      <h3 class="font-display font-semibold text-sm sm:text-base text-white">Garasi</h3>
+                      <p class="text-[11px] text-slate-400">2 Lampu &amp; RGB</p>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <i id="map-rgb-garasi" class="bi bi-stars text-base text-slate-600 transition-colors"></i>
+                      <i id="map-icon-garasi1" class="bi bi-lightbulb text-base text-slate-500"></i>
+                      <i id="map-icon-garasi2" class="bi bi-lightbulb text-base text-slate-500"></i>
+                    </div>
+                  </div>
+
+                  <!-- Speaker Bel & Peringatan di Dinding Kiri Dalam Garasi -->
+                  <div id="garage-wall-speaker" class="mt-5 p-2.5 rounded-xl bg-slate-900/90 border border-white/10 flex items-center gap-2.5 transition-all">
+                    <div class="relative flex items-center justify-center shrink-0">
+                      <span id="speaker-wave-1" class="hidden absolute inset-0 rounded-full border-2 border-sky-400 sound-wave-ring"></span>
+                      <span id="speaker-wave-2" class="hidden absolute inset-0 rounded-full border-2 border-cyan-300 sound-wave-ring" style="animation-delay: 0.35s;"></span>
+                      <div id="speaker-icon-circle" class="relative z-10 w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-slate-400 transition-all">
+                        <i id="speaker-icon" class="bi bi-bell-fill text-xs"></i>
+                      </div>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="text-xs font-semibold text-slate-200 truncate">Bel &amp; Peringatan</p>
+                      <p id="speaker-status-text" class="text-[11px] text-slate-400 truncate">Siaga</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-t border-white/10 flex items-center justify-between text-[11px]">
+                  <span class="text-slate-400">Lampu Garasi</span>
+                  <span id="map-label-garasi" class="font-semibold text-slate-500">Mati</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. IKLIM & KEAMANAN DAPUR + 7. BEL RUMAH -->
+      <section class="lg:col-span-5 flex flex-col gap-6">
+
+        <!-- KARTU IKLIM & KEAMANAN DAPUR -->
+        <div id="kitchen-climate-card" class="glass-panel rounded-3xl p-5 sm:p-6 flex flex-col justify-between transition-all">
+          <div class="flex items-start justify-between gap-3 mb-4">
+            <div>
+              <h2 class="font-display font-bold text-base sm:text-lg text-white">Iklim &amp; Keamanan Dapur</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Pemantauan suhu dan kelembaban secara langsung</p>
+            </div>
+            <div class="w-10 h-10 rounded-2xl bg-sky-400/10 border border-sky-400/25 flex items-center justify-center text-sky-300">
+              <i class="bi bi-thermometer-sun text-lg"></i>
+            </div>
+          </div>
+
+          <!-- Status Banner Keamanan -->
+          <div id="kitchen-safety-banner" class="mb-4 px-3.5 py-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-400/30 flex items-center gap-2.5 text-emerald-300 text-xs font-semibold transition-all">
+            <i id="kitchen-safety-icon" class="bi bi-shield-check text-base"></i>
+            <span id="kitchen-safety-text">Kondisi Dapur Aman</span>
+          </div>
+
+          <!-- Readout Besar Suhu & Kelembaban -->
+          <div class="grid grid-cols-2 gap-3 mb-5">
+            <div class="rounded-2xl bg-slate-950/75 border border-white/10 p-4">
+              <p class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Suhu Ruangan</p>
+              <div class="mt-1.5 flex items-baseline gap-1">
+                <span id="readout-temp" class="font-display font-bold text-3xl text-white">28.0</span>
+                <span class="text-sm font-semibold text-sky-300">°C</span>
+              </div>
+            </div>
+            <div class="rounded-2xl bg-slate-950/75 border border-white/10 p-4">
+              <p class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Kelembaban</p>
+              <div class="mt-1.5 flex items-baseline gap-1">
+                <span id="readout-humidity" class="font-display font-bold text-3xl text-white">62</span>
+                <span class="text-sm font-semibold text-cyan-300">%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slider Batas Suhu Aman -->
+          <div class="rounded-2xl bg-slate-950/60 border border-white/10 p-4 mb-3">
+            <div class="flex items-center justify-between mb-2">
+              <label for="slider-threshold" class="text-xs font-semibold text-slate-200">Batas Suhu Aman</label>
+              <span id="label-threshold" class="font-display text-xs font-bold text-sky-300 bg-sky-400/10 px-2.5 py-0.5 rounded-full border border-sky-400/25">35°C</span>
+            </div>
+            <input id="slider-threshold" type="range" min="20" max="50" step="1" value="35" oninput="onThresholdInput(this.value)" onchange="onThresholdCommit(this.value)" class="w-full" />
+            <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+              <span>20°C</span>
+              <span>35°C</span>
+              <span>50°C</span>
+            </div>
+          </div>
+
+          <!-- Discreet Collapsible Accordion: Uji Peringatan Suhu -->
+          <div class="rounded-2xl bg-slate-950/40 border border-white/10 overflow-hidden">
+            <button type="button" onclick="toggleSimAccordion()" class="w-full px-4 py-3 flex items-center justify-between text-xs font-medium text-slate-400 hover:text-slate-200 transition">
+              <span class="flex items-center gap-2">
+                <i class="bi bi-sliders text-sky-300"></i>
+                Uji Peringatan Suhu
+              </span>
+              <i id="sim-accordion-chevron" class="bi bi-chevron-down transition-transform duration-200"></i>
+            </button>
+
+            <div id="sim-accordion-body" class="hidden px-4 pb-4 pt-1 border-t border-white/5 space-y-3">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="slider-sim-temp" class="text-[11px] text-slate-400">Simulasi Suhu Dapur</label>
+                  <span id="label-sim-temp" class="font-display text-xs font-semibold text-amber-300">28.0°C</span>
+                </div>
+                <input id="slider-sim-temp" type="range" min="20" max="50" step="0.5" value="28" oninput="onSimTempInput(this.value)" onchange="onSimTempCommit(this.value)" class="w-full" />
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <button type="button" onclick="resetNormalTemp()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-400/30 text-[11px] font-medium text-emerald-300 transition">
+                  <i class="bi bi-arrow-counterclockwise"></i>
+                  <span>Reset Normal (28°C)</span>
+                </button>
+                <button type="button" onclick="toggleSound()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-medium text-slate-200 transition">
+                  <i id="accordion-sound-icon" class="bi bi-volume-up-fill text-sky-300"></i>
+                  <span id="accordion-sound-text">Suara Aktif</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. BEL RUMAH -->
+        <div class="glass-panel rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="font-display font-bold text-base sm:text-lg text-white">Bel Rumah</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Bunyikan bel untuk memanggil penghuni rumah</p>
+            </div>
+            <div class="w-9 h-9 rounded-2xl bg-sky-400/10 border border-sky-400/25 flex items-center justify-center text-sky-300">
+              <i class="bi bi-bell-fill"></i>
+            </div>
+          </div>
+
+          <button id="btn-doorbell" onclick="ringDoorbell()" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-sky-400 via-cyan-300 to-sky-400 hover:brightness-110 text-slate-950 font-display font-bold text-sm sm:text-base shadow-[0_0_26px_rgba(56,189,248,0.28)] flex items-center justify-center gap-2.5 transition-all active:scale-[0.98]">
+            <i class="bi bi-bell-fill text-lg"></i>
+            <span id="btn-doorbell-label">Bunyikan Bel Rumah</span>
+          </button>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- 4. KONTROL LAMPU RUANGAN (LAMPU UTAMA) & 5. PENCAHAYAAN AMBIEN (RGB) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- KONTROL LAMPU RUANGAN (8 Kolom) -->
+      <section class="lg:col-span-8 glass-panel rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <h2 class="font-display font-bold text-base sm:text-lg text-white">Lampu Utama Ruangan</h2>
+            <p id="room-lights-note" class="text-xs text-slate-400 mt-0.5">Atur pencahayaan setiap ruangan secara terpisah</p>
+          </div>
+          <span id="room-lights-locked-badge" class="hidden items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium bg-sky-400/10 text-sky-300 border border-sky-400/25">
+            <i class="bi bi-lock-fill text-[10px]"></i>
+            Dikelola otomatis oleh cahaya sekitar
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
+          <!-- Kamar 1 -->
+          <div id="card-room-kamar1" class="rounded-2xl bg-slate-950/60 border border-white/10 p-4 flex items-center justify-between transition-all">
+            <div class="flex items-center gap-3">
+              <div id="icon-box-kamar1" class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 transition-all">
+                <i class="bi bi-lamp-fill text-base"></i>
+              </div>
+              <div>
+                <h3 class="font-semibold text-sm text-white">Kamar 1</h3>
+                <p id="status-room-kamar1" class="text-xs text-slate-400">Mati</p>
+              </div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input id="input-kamar1" type="checkbox" class="sr-only peer" onchange="toggleSingleRoom('kamar1', this.checked)" />
+              <div class="w-11 h-6 bg-slate-800 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400 border border-white/10"></div>
+            </label>
+          </div>
+
+          <!-- Kamar 2 -->
+          <div id="card-room-kamar2" class="rounded-2xl bg-slate-950/60 border border-white/10 p-4 flex items-center justify-between transition-all">
+            <div class="flex items-center gap-3">
+              <div id="icon-box-kamar2" class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 transition-all">
+                <i class="bi bi-lamp-fill text-base"></i>
+              </div>
+              <div>
+                <h3 class="font-semibold text-sm text-white">Kamar 2</h3>
+                <p id="status-room-kamar2" class="text-xs text-slate-400">Mati</p>
+              </div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input id="input-kamar2" type="checkbox" class="sr-only peer" onchange="toggleSingleRoom('kamar2', this.checked)" />
+              <div class="w-11 h-6 bg-slate-800 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400 border border-white/10"></div>
+            </label>
+          </div>
+
+          <!-- Dapur -->
+          <div id="card-room-dapur" class="rounded-2xl bg-slate-950/60 border border-white/10 p-4 flex items-center justify-between transition-all">
+            <div class="flex items-center gap-3">
+              <div id="icon-box-dapur" class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 transition-all">
+                <i class="bi bi-lightbulb-fill text-base"></i>
+              </div>
+              <div>
+                <h3 class="font-semibold text-sm text-white">Dapur</h3>
+                <p id="status-room-dapur" class="text-xs text-slate-400">Mati</p>
+              </div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input id="input-dapur" type="checkbox" class="sr-only peer" onchange="toggleSingleRoom('dapur', this.checked)" />
+              <div class="w-11 h-6 bg-slate-800 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400 border border-white/10"></div>
+            </label>
+          </div>
+
+          <!-- Ruang Tamu -->
+          <div id="card-room-tamu" class="rounded-2xl bg-slate-950/60 border border-white/10 p-4 flex items-center justify-between transition-all">
+            <div class="flex items-center gap-3">
+              <div id="icon-box-tamu" class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 transition-all">
+                <i class="bi bi-lightbulb-fill text-base"></i>
+              </div>
+              <div>
+                <h3 class="font-semibold text-sm text-white">Ruang Tamu</h3>
+                <p id="status-room-tamu" class="text-xs text-slate-400">Mati</p>
+              </div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input id="input-tamu" type="checkbox" class="sr-only peer" onchange="toggleSingleRoom('tamu', this.checked)" />
+              <div class="w-11 h-6 bg-slate-800 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400 border border-white/10"></div>
+            </label>
+          </div>
+
+          <!-- Garasi (2 Titik Lampu) -->
+          <div id="card-room-garasi" class="sm:col-span-2 xl:col-span-2 rounded-2xl bg-slate-950/60 border border-white/10 p-4 flex items-center justify-between transition-all">
+            <div class="flex items-center gap-3">
+              <div id="icon-box-garasi" class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 transition-all">
+                <i class="bi bi-car-front-fill text-base"></i>
+              </div>
+              <div>
+                <h3 class="font-semibold text-sm text-white">Garasi</h3>
+                <p id="status-room-garasi" class="text-xs text-slate-400">2 Titik Lampu • Mati</p>
+              </div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input id="input-garasi" type="checkbox" class="sr-only peer" onchange="toggleSingleRoom('garasi', this.checked)" />
+              <div class="w-11 h-6 bg-slate-800 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400 border border-white/10"></div>
+            </label>
+          </div>
+        </div>
+          <!-- Garasi (1 Lampu Utama) -->
+          <div id="card-room-garasi" class="sm:col-span-2 xl:col-span-2 rounded-2xl bg-slate-950/60 border border-white/10 p-4 flex items-center justify-between transition-all">
+            <div class="flex items-center gap-3">
+              <div id="icon-box-garasi" class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 transition-all">
+                <i class="bi bi-car-front-fill text-base"></i>
+              </div>
+              <div>
+                <h3 class="font-semibold text-sm text-white">Garasi</h3>
+                <p id="status-room-garasi" class="text-xs text-slate-400">1 Lampu Utama • Mati</p>
+              </div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input id="input-garasi" type="checkbox" class="sr-only peer" onchange="toggleSingleRoom('garasi', this.checked)" />
+              <div class="w-11 h-6 bg-slate-800 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-400 border border-white/10"></div>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. PENCAHAYAAN AMBIEN (2 LAMPU RGB GARASI — 1 KONTROL, 4 Kolom) -->
+      <section class="lg:col-span-4 glass-panel rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+        <div class="mb-4">
+          <h2 class="font-display font-bold text-base sm:text-lg text-white">Pencahayaan Ambien</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Kontrol 2 lampu RGB di area Garasi secara bersamaan, bebas dari mode otomatis</p>
+        </div>
+
+        <div class="flex-1 flex flex-col justify-center">
+          <!-- RGB Garasi (2 Titik Lampu) -->
+          <div id="card-rgb-garasi" class="rounded-2xl bg-slate-950/70 border border-white/10 p-5 flex items-center justify-between transition-all">
+            <div class="flex items-center gap-3.5">
+              <div id="icon-box-rgb-garasi" class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 transition-all">
+                <i class="bi bi-stars text-xl"></i>
+              </div>
+              <div>
+                <h3 class="font-display font-semibold text-base text-white">Lampu RGB Garasi</h3>
+                <p id="status-rgb-garasi" class="text-xs text-slate-400 mt-0.5">2 Lampu RGB • Mati</p>
+              </div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="input-rgb-garasi" type="checkbox" class="sr-only peer" onchange="toggleRgbGarasi(this.checked)" />
+              <div class="w-12 h-6 bg-slate-800 rounded-full peer peer-checked:after:translate-x-6 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-cyan-400 peer-checked:via-purple-400 peer-checked:to-pink-400 border border-white/10"></div>
+            </label>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="py-5 px-4 text-center text-xs text-slate-500">
+    SMARTNEST • Smart Home Control
+  </footer>
+
+  <!-- JAVASCRIPT -->
+  <script>
+    // =========================================================
+    // KONFIGURASI INTERNAL CLOUD (TERSEMBUNYI DARI UI PENGGUNA)
+    // =========================================================
+    const BLYNK_CONFIG = {
+      token: 'ISI_AUTH_TOKEN_KAMU',
+      server: 'https://blynk.cloud/external/api'
+    };
+
+    const PINS = {
+      autoMode: 'V0',
+      kamar1: 'V1',
+      kamar2: 'V2',
+      dapur: 'V3',
+      tamu: 'V4',
+      garasi: 'V5',
+      rgbGarasi: 'V6',
+      doorbell: 'V7',
+      temp: 'V8',
+      humidity: 'V9',
+      threshold: 'V10'
+    };
+
+    // =========================================================
+    // STATE APLIKASI
+    // =========================================================
+    const state = {
+      autoMode: false,
+      simDarkness: false,
+      rooms: {
+        kamar1: false,
+        kamar2: false,
+        dapur: false,
+        tamu: false,
+        garasi: false
+      },
+      rgbGarasi: false,
+      temp: 28.0,
+      humidity: 62,
+      threshold: 35,
+      soundEnabled: true,
+      doorbellRinging: false,
+      cloudOnline: false
+    };
+
+    let pauseSyncUntil = 0;
+    let audioCtx = null;
+    let sirenInterval = null;
+    let doorbellTimer = null;
+
+    function isTokenConfigured() {
+      return Boolean(BLYNK_CONFIG.token && BLYNK_CONFIG.token.trim() !== '' && BLYNK_CONFIG.token !== 'ISI_AUTH_TOKEN_KAMU');
+    }
+
+    function pauseSync(ms = 5000) {
+      pauseSyncUntil = Date.now() + ms;
+    }
+
+    // =========================================================
+    // JAM & SAPAAN OTOMATIS
+    // =========================================================
+    function updateClockAndGreeting() {
+      const now = new Date();
+      const h = now.getHours();
+      const m = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('header-clock').textContent = `${String(h).padStart(2, '0')}:${m}`;
+
+      let greet = 'Selamat Datang';
+      if (h >= 5 && h < 11) greet = 'Selamat Pagi';
+      else if (h >= 11 && h < 15) greet = 'Selamat Siang';
+      else if (h >= 15 && h < 18) greet = 'Selamat Sore';
+      else greet = 'Selamat Malam';
+
+      document.getElementById('header-greeting').textContent = `Smart Home Control • ${greet}`;
+    }
+
+    // =========================================================
+    // WEB AUDIO API (BEL DING-DONG & SIRINE PERINGATAN SUHU)
+    // =========================================================
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playDoorbellSound() {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+
+        // Ding (C6)
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(1046.5, now);
+        gain1.gain.setValueAtTime(0.24, now);
+        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+        osc1.connect(gain1);
+        gain1.connect(ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.55);
+
+        // Dong (G5)
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(783.99, now + 0.34);
+        gain2.gain.setValueAtTime(0.24, now + 0.34);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        osc2.start(now + 0.34);
+        osc2.stop(now + 1.05);
+      } catch (e) {}
+    }
+
+    function playWarningBeep() {
+      if (!state.soundEnabled || state.doorbellRinging) return;
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1480, now);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      } catch (e) {}
+    }
+
+    function manageOverheatAudio(isOverheat) {
+      if (isOverheat && state.soundEnabled) {
+        if (!sirenInterval) {
+          playWarningBeep();
+          sirenInterval = setInterval(playWarningBeep, 1200);
+        }
+      } else {
+        if (sirenInterval) {
+          clearInterval(sirenInterval);
+          sirenInterval = null;
+        }
+      }
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      const headerIcon = document.getElementById('header-sound-icon');
+      const accIcon = document.getElementById('accordion-sound-icon');
+      const accText = document.getElementById('accordion-sound-text');
+
+      if (state.soundEnabled) {
+        headerIcon.className = 'bi bi-volume-up-fill text-sm text-sky-300';
+        accIcon.className = 'bi bi-volume-up-fill text-sky-300';
+        accText.textContent = 'Suara Aktif';
+        showToast('Efek suara diaktifkan');
+      } else {
+        headerIcon.className = 'bi bi-volume-mute-fill text-sm text-slate-500';
+        accIcon.className = 'bi bi-volume-mute-fill text-slate-500';
+        accText.textContent = 'Suara Dibisukan';
+        showToast('Efek suara dibisukan');
+      }
+
+      manageOverheatAudio(state.temp >= state.threshold);
+    }
+
+    // =========================================================
+    // NOTIFIKASI TOAST
+    // =========================================================
+    function showToast(message, type = 'default') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const style = type === 'danger'
+        ? 'border-rose-500/45 bg-rose-950/90 text-rose-100'
+        : type === 'accent'
+          ? 'border-sky-400/40 bg-slate-900/95 text-sky-100'
+          : 'border-white/15 bg-slate-900/95 text-slate-200';
+
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border backdrop-blur-md shadow-xl text-xs font-medium flex items-center gap-2.5 transition-all duration-300 transform translate-y-2 opacity-0 ${style}`;
+      el.innerHTML = `<i class="bi ${type === 'danger' ? 'bi-exclamation-triangle-fill text-rose-400' : 'bi-stars text-sky-300'}"></i><span>${message}</span>`;
+      container.appendChild(el);
+
+      requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => el.remove(), 300);
+      }, 2400);
+    }
+
+    // =========================================================
+    // INTEGRASI BLYNK CLOUD REST API
+    // =========================================================
+    async function sendPin(pin, value) {
+      if (!isTokenConfigured()) return;
+      try {
+        const url = `${BLYNK_CONFIG.server}/update?token=${encodeURIComponent(BLYNK_CONFIG.token)}&${pin}=${encodeURIComponent(value)}`;
+        await fetch(url);
+      } catch (err) {
+        console.warn('Pembaruan tertunda:', err);
+      }
+    }
+
+    async function sendBatch(pinValueMap) {
+      if (!isTokenConfigured()) return;
+      try {
+        const params = Object.entries(pinValueMap)
+          .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
+          .join('&');
+        const url = `${BLYNK_CONFIG.server}/batch/update?token=${encodeURIComponent(BLYNK_CONFIG.token)}&${params}`;
+        await fetch(url);
+      } catch (err) {
+        console.warn('Pembaruan massal tertunda:', err);
+      }
+    }
+
+    function updateConnectionBadge(mode) {
+      const pill = document.getElementById('connection-pill');
+      const dot = document.getElementById('connection-dot');
+      const text = document.getElementById('connection-text');
+
+      if (mode === 'online') {
+        pill.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 text-xs font-medium transition-all';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        text.textContent = 'Terhubung';
+      } else if (mode === 'offline') {
+        pill.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full bg-rose-500/10 border border-rose-400/30 text-rose-300 text-xs font-medium transition-all';
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        text.textContent = 'Offline';
+      } else {
+        pill.className = 'flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-200 text-xs font-medium transition-all';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        text.textContent = 'Mode Simulasi';
+      }
+    }
+
+    async function syncFromBlynk() {
+      if (!isTokenConfigured() || Date.now() < pauseSyncUntil) return;
+
+      try {
+        const url = `${BLYNK_CONFIG.server}/get?token=${encodeURIComponent(BLYNK_CONFIG.token)}&V0&V1&V2&V3&V4&V5&V6&V8&V9&V10`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Network error');
+
+        const data = await res.json();
+        if (Date.now() < pauseSyncUntil) return;
+
+        state.cloudOnline = true;
+        updateConnectionBadge('online');
+
+        if (data.V0 !== undefined) state.autoMode = Number(data.V0) === 1;
+        if (data.V1 !== undefined) state.rooms.kamar1 = Number(data.V1) === 1;
+        if (data.V2 !== undefined) state.rooms.kamar2 = Number(data.V2) === 1;
+        if (data.V3 !== undefined) state.rooms.dapur = Number(data.V3) === 1;
+        if (data.V4 !== undefined) state.rooms.tamu = Number(data.V4) === 1;
+        if (data.V5 !== undefined) state.rooms.garasi = Number(data.V5) === 1;
+        if (data.V6 !== undefined) state.rgbGarasi = Number(data.V6) === 1;
+
+        if (data.V8 !== undefined && !isNaN(parseFloat(data.V8))) {
+          state.temp = parseFloat(data.V8);
+        }
+        if (data.V9 !== undefined && !isNaN(parseFloat(data.V9))) {
+          state.humidity = Math.round(parseFloat(data.V9));
+        }
+        if (data.V10 !== undefined && !isNaN(parseInt(data.V10, 10))) {
+          const parsedThreshold = parseInt(data.V10, 10);
+          if (parsedThreshold >= 20 && parsedThreshold <= 50) {
+            state.threshold = parsedThreshold;
+          }
+        }
+
+        renderUI();
+      } catch (err) {
+        state.cloudOnline = false;
+        updateConnectionBadge('offline');
+      }
+    }
+
+    // =========================================================
+    // KONTROL LAMPU RGB GARASI (2 LAMPU DALAM 1 SAKLAR - V6)
+    // =========================================================
+    function toggleRgbGarasi(isOn) {
+      pauseSync(6000);
+      state.rgbGarasi = isOn;
+      sendPin(PINS.rgbGarasi, isOn ? 1 : 0);
+      renderUI();
+      showToast(`Lampu RGB Garasi ${isOn ? 'dinyalakan' : 'dimatikan'}`);
+    }
+
+    // =========================================================
+    // KONTROL IKLIM & UJI SUHU DAPUR (V8, V9 & V10)
+    // =========================================================
+    function onThresholdInput(val) {
+      pauseSync(6000);
+      state.threshold = parseInt(val, 10);
+      renderClimateUI();
+    }
+
+    function onThresholdCommit(val) {
+      pauseSync(6000);
+      state.threshold = parseInt(val, 10);
+      sendPin(PINS.threshold, state.threshold);
+      renderClimateUI();
+      showToast(`Batas suhu aman diatur ke ${state.threshold}°C`);
+    }
+
+    function onSimTempInput(val) {
+      pauseSync(6000);
+      state.temp = parseFloat(val);
+      renderClimateUI();
+    }
+
+    function onSimTempCommit(val) {
+      pauseSync(6000);
+      state.temp = parseFloat(val);
+      sendPin(PINS.temp, state.temp);
+      renderClimateUI();
+    }
+
+    function resetNormalTemp() {
+      pauseSync(6000);
+      state.temp = 28.0;
+      state.humidity = 62;
+      sendBatch({ V8: 28, V9: 62 });
+      renderClimateUI();
+      showToast('Suhu dapur dikembalikan ke kondisi normal (28°C)', 'accent');
+    }
+
+      const val = turnOn ? 1 : 0;
+      state.rooms.kamar1 = turnOn;
+      state.rooms.kamar2 = turnOn;
+      state.rooms.dapur = turnOn;
+      state.rooms.tamu = turnOn;
+      state.rooms.garasi = turnOn;
+
+      sendBatch({
+        V0: 0,
+        V1: val,
+        V2: val,
+        V3: val,
+        V4: val,
+        V5: val
+      });
+
+      renderUI();
+      showToast(turnOn ? 'Seluruh lampu utama dinyalakan' : 'Seluruh lampu utama dipadamkan', 'accent');
+    }
+
+    function toggleAutoLighting(isAuto) {
+      pauseSync(5000);
+      state.autoMode = isAuto;
+      sendPin(PINS.autoMode, isAuto ? 1 : 0);
+      renderUI();
+      showToast(
+        isAuto ? 'Pencahayaan otomatis diaktifkan' : 'Kembali ke kontrol lampu manual',
+        'accent'
+      );
+    }
+
+    function toggleSingleRoom(roomKey, isOn) {
+      if (state.autoMode) {
+        showToast('Matikan Pencahayaan Otomatis untuk mengatur manual');
+        renderUI();
+        return;
+      }
+      pauseSync(5000);
+      state.rooms[roomKey] = isOn;
+      sendPin(PINS[roomKey], isOn ? 1 : 0);
+      renderUI();
+    }
+
+    function toggleRoomFromMap(roomKey) {
+      if (state.autoMode) {
+        showToast('Lampu sedang dikelola otomatis oleh cahaya sekitar');
+        return;
+      }
+      toggleSingleRoom(roomKey, !state.rooms[roomKey]);
+    }
+
+    function toggleSimulatedDarkness() {
+      state.simDarkness = !state.simDarkness;
+      renderUI();
+      showToast(
+        state.simDarkness
+          ? 'Kamar 1 gelap • Seluruh lampu utama otomatis menyala'
+          : 'Kamar 1 terang • Seluruh lampu utama otomatis padam',
+        'accent'
+      );
+    }
+
+    // =========================================================
+    // KONTROL LAMPU RGB TERPISAH (V6 & V7)
+    // =========================================================
+    function toggleRgbLight(targetKey, isOn) {
+      pauseSync(5000);
+      state[targetKey] = isOn;
+      sendPin(PINS[targetKey], isOn ? 1 : 0);
+      renderUI();
+
+      const label = targetKey === 'rgbTamu' ? 'RGB Ruang Tamu' : 'RGB Garasi';
+      showToast(`${label} ${isOn ? 'dinyalakan' : 'dimatikan'}`);
+    }
+
+    // =========================================================
+    // KONTROL IKLIM & UJI SUHU DAPUR (V9 & V11)
+    // =========================================================
+    function onThresholdInput(val) {
+      pauseSync(5000);
+      state.threshold = parseInt(val, 10);
+      renderClimateUI();
+    }
+
+    function onThresholdCommit(val) {
+      pauseSync(5000);
+      state.threshold = parseInt(val, 10);
+      sendPin(PINS.threshold, state.threshold);
+      renderClimateUI();
+      showToast(`Batas suhu aman diatur ke ${state.threshold}°C`);
+    }
+
+    function onSimTempInput(val) {
+      pauseSync(5000);
+      state.temp = parseFloat(val);
+      renderClimateUI();
+    }
+
+    function onSimTempCommit(val) {
+      pauseSync(5000);
+      state.temp = parseFloat(val);
+      sendPin(PINS.temp, state.temp);
+      renderClimateUI();
+    }
+
+    function toggleSimAccordion() {
+      const body = document.getElementById('sim-accordion-body');
+      const chevron = document.getElementById('sim-accordion-chevron');
+      const isHidden = body.classList.contains('hidden');
+      body.classList.toggle('hidden');
+      chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    // =========================================================
+    // BEL RUMAH (V8)
+    // =========================================================
+    function ringDoorbell() {
+      pauseSync(5000);
+      state.doorbellRinging = true;
+      playDoorbellSound();
+
+      sendPin(PINS.doorbell, 1);
+      setTimeout(() => sendPin(PINS.doorbell, 0), 800);
+
+      renderSpeakerUI();
+      showToast('Bel rumah dibunyikan', 'accent');
+
+      clearTimeout(doorbellTimer);
+      doorbellTimer = setTimeout(() => {
+        state.doorbellRinging = false;
+        renderSpeakerUI();
+      }, 1800);
+    }
+
+    // =========================================================
+    // RENDER ANTARMUKA
+    // =========================================================
+    function renderUI() {
+      const effectiveLights = {
+        kamar1: state.autoMode ? state.simDarkness : state.rooms.kamar1,
+        kamar2: state.autoMode ? state.simDarkness : state.rooms.kamar2,
+        dapur:  state.autoMode ? state.simDarkness : state.rooms.dapur,
+        tamu:   state.autoMode ? state.simDarkness : state.rooms.tamu,
+        garasi: state.autoMode ? state.simDarkness : state.rooms.garasi
+      };
+
+      const activeCount = Object.values(effectiveLights).filter(Boolean).length;
+      const allAreOn = activeCount === 5;
+
+      // 1. Master Control: Semua Lampu (Kiri)
+      document.getElementById('toggle-all-lights').checked = allAreOn;
+      const allBox = document.getElementById('master-all-box');
+      const allIcon = document.getElementById('master-all-icon');
+      const allSub = document.getElementById('master-all-subtitle');
+
+      if (allAreOn) {
+        allBox.classList.add('border-amber-400/45', 'bg-amber-400/[0.06]');
+        allIcon.className = 'w-11 h-11 rounded-2xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300 transition-all';
+        allSub.textContent = 'Seluruh ruangan menyala';
+      } else {
+        allBox.classList.remove('border-amber-400/45', 'bg-amber-400/[0.06]');
+        allIcon.className = 'w-11 h-11 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 transition-all';
+        allSub.textContent = activeCount > 0 ? `${activeCount} dari 5 area menyala` : 'Seluruh lampu ruangan padam';
+      }
+
+      // 2. Master Control: Pencahayaan Otomatis (Kanan)
+      document.getElementById('toggle-auto-lights').checked = state.autoMode;
+      const autoBox = document.getElementById('master-auto-box');
+      const autoIcon = document.getElementById('master-auto-icon');
+      const autoPill = document.getElementById('auto-active-pill');
+      const autoSub = document.getElementById('master-auto-subtitle');
+      const lockedBadge = document.getElementById('room-lights-locked-badge');
+      const simLightBtn = document.getElementById('btn-sim-light');
+
+      if (state.autoMode) {
+        autoBox.classList.add('border-sky-400/45', 'bg-sky-400/[0.06]');
+        autoIcon.className = 'w-11 h-11 rounded-2xl bg-sky-400/20 border border-sky-400/40 flex items-center justify-center text-sky-300 transition-all';
+        autoPill.classList.remove('hidden');
+        autoSub.textContent = 'Dikelola otomatis oleh cahaya sekitar';
+        lockedBadge.classList.remove('hidden');
+        lockedBadge.classList.add('inline-flex');
+        if (!isTokenConfigured()) {
+          simLightBtn.classList.remove('hidden');
+          simLightBtn.classList.add('flex');
+        }
+      } else {
+        autoBox.classList.remove('border-sky-400/45', 'bg-sky-400/[0.06]');
+        autoIcon.className = 'w-11 h-11 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 transition-all';
+        autoPill.classList.add('hidden');
+        autoSub.textContent = 'Kontrol manual tiap ruangan';
+        lockedBadge.classList.add('hidden');
+        lockedBadge.classList.remove('inline-flex');
+        simLightBtn.classList.add('hidden');
+        simLightBtn.classList.remove('flex');
+      }
+
+      // Update Simulasi Cahaya Kamar 1
+      const simIcon = document.getElementById('icon-sim-light');
+      const simText = document.getElementById('text-sim-light');
+      const mapLightBadge = document.getElementById('map-light-badge');
+
+      if (state.simDarkness) {
+        simLightBtn.className = `${simLightBtn.classList.contains('hidden') ? 'hidden' : 'flex'} items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-200 border border-indigo-400/40 hover:bg-indigo-500/30 transition active:scale-95`;
+        simIcon.className = 'bi bi-moon-stars-fill text-indigo-300';
+        simText.textContent = 'Simulasi Terang di Kamar 1';
+        mapLightBadge.className = 'flex items-center gap-1 text-indigo-300 font-medium';
+        mapLightBadge.innerHTML = '<i class="bi bi-moon-stars-fill"></i> Gelap';
+      } else {
+        simLightBtn.className = `${simLightBtn.classList.contains('hidden') ? 'hidden' : 'flex'} items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold bg-amber-400/15 text-amber-200 border border-amber-300/35 hover:bg-amber-400/25 transition active:scale-95`;
+        simIcon.className = 'bi bi-sun-fill text-amber-300';
+        simText.textContent = 'Simulasi Gelap di Kamar 1';
+        mapLightBadge.className = 'flex items-center gap-1 text-amber-300 font-medium';
+        mapLightBadge.innerHTML = '<i class="bi bi-sun-fill"></i> Terang';
+      }
+
+      // 3. Render 5 Ruangan (Denah & Kartu Saklar)
+      ['kamar1', 'kamar2', 'dapur', 'tamu', 'garasi'].forEach((room) => {
+        const isOn = effectiveLights[room];
+        const mapCard = document.getElementById(`map-room-${room}`);
+        const mapLabel = document.getElementById(`map-label-${room}`);
+        const card = document.getElementById(`card-room-${room}`);
+        const iconBox = document.getElementById(`icon-box-${room}`);
+        const statusText = document.getElementById(`status-room-${room}`);
+        const input = document.getElementById(`input-${room}`);
+
+        if (isOn) {
+          mapCard.classList.add('room-illuminated');
+          mapLabel.textContent = 'Menyala';
+          mapLabel.className = 'font-semibold text-amber-300';
+        } else {
+          mapCard.classList.remove('room-illuminated');
+          mapLabel.textContent = 'Mati';
+          mapLabel.className = 'font-semibold text-slate-500';
+        }
+
+        document.getElementById(`map-icon-${room}`).className = isOn
+          ? 'bi bi-lightbulb-fill text-lg text-amber-300 drop-shadow-[0_0_8px_rgba(252,211,77,0.8)] transition-colors'
+          : 'bi bi-lightbulb text-lg text-slate-500 transition-colors';
+
+        input.checked = isOn;
+        input.disabled = state.autoMode;
+        card.classList.toggle('opacity-65', state.autoMode);
+
+        if (isOn) {
+          card.classList.add('border-amber-400/40', 'bg-amber-400/[0.04]');
+          iconBox.className = 'w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300 transition-all';
+          statusText.textContent = room === 'garasi' ? '1 Lampu Utama • Menyala' : 'Menyala';
+          statusText.className = 'text-xs font-medium text-amber-300';
+        } else {
+          card.classList.remove('border-amber-400/40', 'bg-amber-400/[0.04]');
+          iconBox.className = 'w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 transition-all';
+          statusText.textContent = room === 'garasi' ? '1 Lampu Utama • Mati' : 'Mati';
+          statusText.className = 'text-xs text-slate-400';
+        }
+      });
+
+      // 4. Render 2 Lampu RGB Garasi (1 Kontrol)
+      renderRgbGarasiVisual(state.rgbGarasi);
+
+      // 5. Render Iklim & Speaker
+      renderClimateUI();
+    }
+
+    function renderRgbGarasiVisual(isOn) {
+      const mapCard = document.getElementById('map-room-garasi');
+      const mapIcon1 = document.getElementById('map-rgb-garasi1');
+      const mapIcon2 = document.getElementById('map-rgb-garasi2');
+      const card = document.getElementById('card-rgb-garasi');
+      const iconBox = document.getElementById('icon-box-rgb-garasi');
+      const status = document.getElementById('status-rgb-garasi');
+      const input = document.getElementById('input-rgb-garasi');
+
+      input.checked = isOn;
+
+      if (isOn) {
+        mapCard.classList.add('rgb-ambient-active');
+        mapIcon1.className = 'bi bi-stars text-base rgb-icon-active transition-colors';
+        mapIcon2.className = 'bi bi-stars text-base rgb-icon-active transition-colors';
+        card.classList.add('rgb-ambient-active', 'bg-sky-500/[0.06]');
+        iconBox.className = 'w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400/25 via-fuchsia-400/25 to-violet-400/25 border border-sky-300/40 flex items-center justify-center rgb-icon-active transition-all';
+        status.textContent = '2 Lampu RGB • Menyala';
+        status.className = 'text-xs font-medium text-sky-300 mt-0.5';
+      } else {
+        mapCard.classList.remove('rgb-ambient-active');
+        mapIcon1.className = 'bi bi-stars text-base text-slate-600 transition-colors';
+        mapIcon2.className = 'bi bi-stars text-base text-slate-600 transition-colors';
+        card.classList.remove('rgb-ambient-active', 'bg-sky-500/[0.06]');
+        iconBox.className = 'w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400 transition-all';
+        status.textContent = '2 Lampu RGB • Mati';
+        status.className = 'text-xs text-slate-400 mt-0.5';
+      }
+    }
+
+    function renderClimateUI() {
+      const isOverheat = state.temp >= state.threshold;
+
+      document.getElementById('readout-temp').textContent = state.temp.toFixed(1);
+      document.getElementById('readout-humidity').textContent = state.humidity;
+      document.getElementById('map-dapur-temp').textContent = `${state.temp.toFixed(1)}°C`;
+
+      document.getElementById('slider-threshold').value = state.threshold;
+      document.getElementById('label-threshold').textContent = `${state.threshold}°C`;
+      document.getElementById('slider-sim-temp').value = Math.min(50, Math.max(20, state.temp));
+      document.getElementById('label-sim-temp').textContent = `${state.temp.toFixed(1)}°C`;
+
+      const banner = document.getElementById('kitchen-safety-banner');
+      const bannerIcon = document.getElementById('kitchen-safety-icon');
+      const bannerText = document.getElementById('kitchen-safety-text');
+      const mapTempPill = document.getElementById('map-dapur-temp-pill');
+      const climateCard = document.getElementById('kitchen-climate-card');
+
+      if (isOverheat) {
+        banner.className = 'mb-4 px-3.5 py-2.5 rounded-2xl bg-rose-500/15 border border-rose-500/45 flex items-center gap-2.5 text-rose-200 text-xs font-semibold animate-pulse transition-all';
+        bannerIcon.className = 'bi bi-exclamation-triangle-fill text-base text-rose-400';
+        bannerText.textContent = 'Peringatan: Suhu Dapur Tinggi!';
+        mapTempPill.className = 'mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/25 text-rose-200 border border-rose-400/50 animate-pulse transition-all';
+        climateCard.classList.add('border-rose-500/45');
+      } else {
+        banner.className = 'mb-4 px-3.5 py-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-400/30 flex items-center gap-2.5 text-emerald-300 text-xs font-semibold transition-all';
+        bannerIcon.className = 'bi bi-shield-check text-base';
+        bannerText.textContent = 'Kondisi Dapur Aman';
+        mapTempPill.className = 'mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 transition-all';
+        climateCard.classList.remove('border-rose-500/45');
+      }
+
+      manageOverheatAudio(isOverheat);
+      renderSpeakerUI();
+    }
+
+    function renderSpeakerUI() {
+      const isOverheat = state.temp >= state.threshold;
+      const wallBox = document.getElementById('garage-wall-speaker');
+      const circle = document.getElementById('speaker-icon-circle');
+      const icon = document.getElementById('speaker-icon');
+      const status = document.getElementById('speaker-status-text');
+      const wave1 = document.getElementById('speaker-wave-1');
+      const wave2 = document.getElementById('speaker-wave-2');
+      const btn = document.getElementById('btn-doorbell');
+      const btnLabel = document.getElementById('btn-doorbell-label');
+
+      if (state.doorbellRinging) {
+        wallBox.className = 'mt-5 p-2.5 rounded-xl bg-sky-950/60 border border-sky-400/60 flex items-center gap-2.5 transition-all';
+        circle.className = 'relative z-10 w-8 h-8 rounded-full bg-sky-400 flex items-center justify-center text-slate-950 transition-all';
+        icon.className = 'bi bi-bell-fill text-xs';
+        status.textContent = 'Bel Berbunyi!';
+        status.className = 'text-[11px] font-semibold text-sky-300 truncate';
+        wave1.className = 'absolute inset-0 rounded-full border-2 border-sky-400 sound-wave-ring';
+        wave2.className = 'absolute inset-0 rounded-full border-2 border-cyan-300 sound-wave-ring';
+        btn.classList.add('ring-4', 'ring-sky-300/45');
+        btnLabel.textContent = 'Ding-Dong! Berbunyi...';
+      } else if (isOverheat) {
+        wallBox.className = 'mt-5 p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/60 flex items-center gap-2.5 transition-all';
+        circle.className = 'relative z-10 w-8 h-8 rounded-full bg-rose-500 flex items-center justify-center text-white transition-all';
+        icon.className = 'bi bi-exclamation-triangle-fill text-xs';
+        status.textContent = 'Peringatan Suhu!';
+        status.className = 'text-[11px] font-semibold text-rose-300 truncate';
+        wave1.className = 'absolute inset-0 rounded-full border-2 border-rose-500 sound-wave-ring';
+        wave2.className = 'absolute inset-0 rounded-full border-2 border-rose-400 sound-wave-ring';
+        btn.classList.remove('ring-4', 'ring-sky-300/45');
+        btnLabel.textContent = 'Bunyikan Bel Rumah';
+      } else {
+        wallBox.className = 'mt-5 p-2.5 rounded-xl bg-slate-900/90 border border-white/10 flex items-center gap-2.5 transition-all';
+        circle.className = 'relative z-10 w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-slate-400 transition-all';
+        icon.className = 'bi bi-bell-fill text-xs';
+        status.textContent = 'Siaga';
+        status.className = 'text-[11px] text-slate-400 truncate';
+        wave1.classList.add('hidden');
+        wave2.classList.add('hidden');
+        btn.classList.remove('ring-4', 'ring-sky-300/45');
+        btnLabel.textContent = 'Bunyikan Bel Rumah';
+      }
+    }
+
+    // =========================================================
+    // INISIALISASI
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateClockAndGreeting();
+      setInterval(updateClockAndGreeting, 15000);
+
+      if (isTokenConfigured()) {
+        syncFromBlynk();
+        setInterval(syncFromBlynk, 3000);
+      } else {
+        updateConnectionBadge('demo');
+      }
+
+      renderUI();
+    });
+  </script>
+</body>
+</html>

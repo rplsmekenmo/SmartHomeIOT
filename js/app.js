@@ -2,7 +2,6 @@
  * Modul pengendali interaksi pengguna dan inisialisasi aplikasi.
  */
 (function (ns) {
-	const RGB_KEYS = new Set(["rgbTamu", "rgbGarasi"]);
 	let doorbellTimer = null;
 	let doorbellCloudResetTimer = null;
 
@@ -138,15 +137,27 @@
 		ns.toggleSingleRoom(roomKey, !ns.state.rooms[roomKey]);
 	};
 
-	ns.toggleRgbLight = function (targetKey, isOn) {
-		if (!RGB_KEYS.has(targetKey)) return;
-		ns.state[targetKey] = Boolean(isOn);
-		ns.syncPinToCloud(ns.PIN_MAP[targetKey], isOn ? 1 : 0);
+	ns.toggleRgbGarasi = function (isOn) {
+		ns.state.rgbGarasi = Boolean(isOn);
+		ns.syncPinToCloud(ns.PIN_MAP.rgbGarasi, isOn ? 1 : 0);
 		ns.renderUI();
+		ns.showNotification(
+			`Lampu RGB Garasi ${isOn ? "dinyalakan" : "dimatikan"}`,
+		);
+	};
 
-		const label =
-			targetKey === "rgbTamu" ? "RGB Ruang Tamu" : "RGB Garasi";
-		ns.showNotification(`${label} ${isOn ? "dinyalakan" : "dimatikan"}`);
+	ns.resetNormalTemp = function () {
+		ns.state.temp = 28.0;
+		ns.state.humidity = 62;
+		ns.syncBatchToCloud({
+			[ns.PIN_MAP.temp]: 28,
+			[ns.PIN_MAP.humidity]: 62,
+		});
+		ns.renderClimateUI();
+		ns.showNotification(
+			"Suhu dapur dikembalikan ke kondisi normal (28°C)",
+			"accent",
+		);
 	};
 
 	ns.onThresholdInput = function (val) {

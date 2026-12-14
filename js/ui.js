@@ -203,7 +203,7 @@
 				iconBox.className =
 					"w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/50 border border-amber-300 dark:border-amber-700 flex items-center justify-center text-amber-700 dark:text-amber-300 transition-all shrink-0";
 				statusEl.textContent =
-					key === "garasi" ? "2 Titik Lampu • Menyala" : "Menyala";
+					key === "garasi" ? "1 Lampu Utama • Menyala" : "Menyala";
 				statusEl.className =
 					"text-xs font-medium text-amber-700 dark:text-amber-300 truncate";
 			} else {
@@ -211,7 +211,7 @@
 				iconBox.className =
 					"w-10 h-10 rounded-lg bg-white dark:bg-zinc-900 border border-[#E2DFD7] dark:border-zinc-700 flex items-center justify-center text-zinc-400 transition-all shrink-0";
 				statusEl.textContent =
-					key === "garasi" ? "2 Titik Lampu • Mati" : "Mati";
+					key === "garasi" ? "1 Lampu Utama • Mati" : "Mati";
 				statusEl.className = "text-xs text-zinc-500 dark:text-zinc-400 truncate";
 			}
 
@@ -224,25 +224,13 @@
 			if (isLit) roomCard.classList.add("room-illuminated");
 			else roomCard.classList.remove("room-illuminated");
 
-			labelMap.textContent = isLit
-				? key === "garasi"
-					? "2 ON"
-					: "ON"
-				: "OFF";
+			labelMap.textContent = isLit ? "ON" : "OFF";
 			labelMap.className = isLit
 				? "font-mono-num text-[11px] font-semibold px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-900"
 				: "font-mono-num text-[11px] font-medium text-zinc-400";
 
-			if (key === "garasi") {
-				const g1 = document.getElementById("icon-map-garasi1");
-				const g2 = document.getElementById("icon-map-garasi2");
-				const cls = isLit
-					? "w-4 h-4 text-amber-600 transition-colors"
-					: "w-4 h-4 text-zinc-400 transition-colors";
-				g1.setAttribute("class", cls);
-				g2.setAttribute("class", cls);
-			} else {
-				const mapIcon = document.getElementById(`icon-map-${key}`);
+			const mapIcon = document.getElementById(`icon-map-${key}`);
+			if (mapIcon) {
 				mapIcon.setAttribute(
 					"class",
 					isLit
@@ -253,46 +241,59 @@
 		});
 	}
 
-	function renderRgbVisual(roomKey, isOn, prefix) {
-		const mapCard = document.getElementById(`room-${roomKey}`);
-		const mapIcon = document.getElementById(`icon-ambient-${roomKey}`);
-		const card = document.getElementById(`card-${prefix}`);
-		const iconBox = document.getElementById(`icon-box-${prefix}`);
-		const status = document.getElementById(`status-${prefix}`);
-		const input = document.getElementById(`input-${prefix}`);
+	function renderRgbGarasiVisual(isOn) {
+		const mapCard = document.getElementById("room-garasi");
+		const mapIcon1 = document.getElementById("icon-ambient-garasi1");
+		const mapIcon2 = document.getElementById("icon-ambient-garasi2");
+		const card = document.getElementById("card-rgb-garasi");
+		const iconBox = document.getElementById("icon-box-rgb-garasi");
+		const status = document.getElementById("status-rgb-garasi");
+		const input = document.getElementById("input-rgb-garasi");
 
 		if (!input) return;
 		input.checked = isOn;
 
 		if (isOn) {
 			if (mapCard) mapCard.classList.add("ambient-on");
-			if (mapIcon) {
-				mapIcon.setAttribute(
+			if (mapIcon1) {
+				mapIcon1.setAttribute(
+					"class",
+					"w-4 h-4 ambient-icon-on transition-colors",
+				);
+			}
+			if (mapIcon2) {
+				mapIcon2.setAttribute(
 					"class",
 					"w-4 h-4 ambient-icon-on transition-colors",
 				);
 			}
 			card.className =
-				"rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-300 dark:border-sky-800 p-4 flex items-center justify-between transition-all ambient-on";
+				"rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-300 dark:border-sky-800 p-5 flex items-center justify-between transition-all ambient-on";
 			iconBox.className =
-				"w-10 h-10 rounded-lg bg-sky-100/80 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 flex items-center justify-center ambient-icon-on transition-all shrink-0";
-			status.textContent = "Menyala • Warna Ambien";
+				"w-12 h-12 rounded-xl bg-sky-100/80 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 flex items-center justify-center ambient-icon-on transition-all shrink-0";
+			status.textContent = "2 Lampu RGB • Menyala";
 			status.className =
-				"text-xs font-medium text-blue-700 dark:text-blue-400";
+				"text-xs font-medium text-blue-700 dark:text-blue-400 mt-0.5";
 		} else {
 			if (mapCard) mapCard.classList.remove("ambient-on");
-			if (mapIcon) {
-				mapIcon.setAttribute(
+			if (mapIcon1) {
+				mapIcon1.setAttribute(
+					"class",
+					"w-4 h-4 text-zinc-300 dark:text-zinc-600 transition-colors",
+				);
+			}
+			if (mapIcon2) {
+				mapIcon2.setAttribute(
 					"class",
 					"w-4 h-4 text-zinc-300 dark:text-zinc-600 transition-colors",
 				);
 			}
 			card.className =
-				"rounded-xl bg-[#FAF9F5] dark:bg-zinc-800/60 border border-[#E2DFD7] dark:border-zinc-700 p-4 flex items-center justify-between transition-all";
+				"rounded-xl bg-[#FAF9F5] dark:bg-zinc-800/60 border border-[#E2DFD7] dark:border-zinc-700 p-5 flex items-center justify-between transition-all";
 			iconBox.className =
-				"w-10 h-10 rounded-lg bg-white dark:bg-zinc-900 border border-[#E2DFD7] dark:border-zinc-700 flex items-center justify-center text-zinc-400 transition-all shrink-0";
-			status.textContent = "Mati";
-			status.className = "text-xs text-zinc-500 dark:text-zinc-400";
+				"w-12 h-12 rounded-xl bg-white dark:bg-zinc-900 border border-[#E2DFD7] dark:border-zinc-700 flex items-center justify-center text-zinc-400 transition-all shrink-0";
+			status.textContent = "2 Lampu RGB • Mati";
+			status.className = "text-xs text-zinc-500 dark:text-zinc-400 mt-0.5";
 		}
 	}
 
@@ -446,8 +447,7 @@
 		renderMasterControls(s, activeCount, allLit);
 		renderAmbianceControls(s);
 		renderRooms(s);
-		renderRgbVisual("tamu", Boolean(s.rgbTamu), "rgb-tamu");
-		renderRgbVisual("garasi", Boolean(s.rgbGarasi), "rgb-garasi");
+		renderRgbGarasiVisual(Boolean(s.rgbGarasi));
 		ns.renderClimateUI();
 	};
 })(window.AuraHome);

@@ -470,21 +470,14 @@
 													Ruang Tamu
 												</h3>
 												<p class="room-meta text-[11px] text-zinc-500">
-													Utama &amp; RGB
+													Ruang Keluarga
 												</p>
 											</div>
-											<div class="flex items-center gap-1.5">
-												<i
-													id="icon-ambient-tamu"
-													data-lucide="sparkles"
-													class="w-4 h-4 text-zinc-300 dark:text-zinc-600"
-												></i>
-												<i
-													id="icon-map-tamu"
-													data-lucide="lightbulb"
-													class="w-4 h-4 text-zinc-400 transition-colors"
-												></i>
-											</div>
+											<i
+												id="icon-map-tamu"
+												data-lucide="lightbulb"
+												class="w-4 h-4 text-zinc-400 transition-colors"
+											></i>
 										</div>
 										<div
 											class="room-divider pt-2.5 border-t border-zinc-200/80 flex items-center justify-between"
@@ -528,22 +521,22 @@
 													Garasi
 												</h3>
 												<p class="room-meta text-[11px] text-zinc-500">
-													2 Lampu &amp; RGB
+													1 Lampu &amp; 2 RGB
 												</p>
 											</div>
 											<div class="flex items-center gap-1">
 												<i
-													id="icon-ambient-garasi"
+													id="icon-ambient-garasi1"
 													data-lucide="sparkles"
 													class="w-4 h-4 text-zinc-300 dark:text-zinc-600"
 												></i>
 												<i
-													id="icon-map-garasi1"
-													data-lucide="lightbulb"
-													class="w-4 h-4 text-zinc-400"
+													id="icon-ambient-garasi2"
+													data-lucide="sparkles"
+													class="w-4 h-4 text-zinc-300 dark:text-zinc-600"
 												></i>
 												<i
-													id="icon-map-garasi2"
+													id="icon-map-garasi"
 													data-lucide="lightbulb"
 													class="w-4 h-4 text-zinc-400"
 												></i>
@@ -801,10 +794,15 @@
 										/>
 									</div>
 
-									<div class="flex items-center justify-between pt-1">
-										<span class="text-[11px] text-zinc-600 dark:text-zinc-400"
-											>Efek Suara Peringatan</span
+									<div class="flex items-center justify-between gap-2 pt-1">
+										<button
+											type="button"
+											onclick="AuraHome.resetNormalTemp()"
+											class="flex items-center gap-1.5 px-3 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 transition"
 										>
+											<i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+											<span>Reset Normal (28°C)</span>
+										</button>
 										<button
 											type="button"
 											onclick="AuraHome.toggleSound()"
@@ -1074,7 +1072,7 @@
 										id="status-room-garasi"
 										class="text-xs text-zinc-500 dark:text-zinc-400 truncate"
 									>
-										2 Titik Lampu • Mati
+										1 Lampu Utama • Mati
 									</p>
 								</div>
 							</div>
@@ -1095,7 +1093,7 @@
 					</div>
 				</section>
 
-				<!-- 5. PENCAHAYAAN AMBIEN (LAMPU RGB — KONTROL TERPISAH, 4 Columns) -->
+				<!-- 5. PENCAHAYAAN AMBIEN (2 LAMPU RGB GARASI — 1 KONTROL, 4 Columns) -->
 				<section
 					class="lg:col-span-4 panel-surface rounded-xl p-5 sm:p-6 flex flex-col justify-between"
 				>
@@ -1106,75 +1104,34 @@
 							Pencahayaan Ambien
 						</h2>
 						<p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-							Kontrol lampu RGB secara terpisah dan bebas dari mode otomatis
+							Kontrol 2 lampu RGB di area Garasi secara bersamaan, bebas dari mode otomatis
 						</p>
 					</div>
 
-					<div class="space-y-3.5 flex-1 flex flex-col justify-center">
-						<!-- RGB Ruang Tamu (V6) -->
-						<div
-							id="card-rgb-tamu"
-							class="rounded-xl bg-[#FAF9F5] dark:bg-zinc-800/60 border border-[#E2DFD7] dark:border-zinc-700 p-4 flex items-center justify-between transition-all"
-						>
-							<div class="flex items-center gap-3">
-								<div
-									id="icon-box-rgb-tamu"
-									class="w-10 h-10 rounded-lg bg-white dark:bg-zinc-900 border border-[#E2DFD7] dark:border-zinc-700 flex items-center justify-center text-zinc-400 transition-all shrink-0"
-								>
-									<i data-lucide="sparkles" class="w-4 h-4"></i>
-								</div>
-								<div>
-									<h3
-										class="font-semibold text-sm text-zinc-900 dark:text-zinc-100"
-									>
-										RGB Ruang Tamu
-									</h3>
-									<p
-										id="status-rgb-tamu"
-										class="text-xs text-zinc-500 dark:text-zinc-400"
-									>
-										Mati
-									</p>
-								</div>
-							</div>
-							<label
-								class="relative inline-flex items-center cursor-pointer shrink-0"
-							>
-								<input
-									id="input-rgb-tamu"
-									type="checkbox"
-									class="sr-only peer"
-									onchange="AuraHome.toggleRgbLight('rgbTamu', this.checked)"
-								/>
-								<div
-									class="w-11 h-6 bg-zinc-300 dark:bg-zinc-700 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:shadow-xs after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-sky-500 peer-checked:via-violet-500 peer-checked:to-pink-500"
-								></div>
-							</label>
-						</div>
-
-						<!-- RGB Garasi (V7) -->
+					<div class="flex-1 flex flex-col justify-center">
+						<!-- RGB Garasi (2 Titik Lampu - V6) -->
 						<div
 							id="card-rgb-garasi"
-							class="rounded-xl bg-[#FAF9F5] dark:bg-zinc-800/60 border border-[#E2DFD7] dark:border-zinc-700 p-4 flex items-center justify-between transition-all"
+							class="rounded-xl bg-[#FAF9F5] dark:bg-zinc-800/60 border border-[#E2DFD7] dark:border-zinc-700 p-5 flex items-center justify-between transition-all"
 						>
-							<div class="flex items-center gap-3">
+							<div class="flex items-center gap-3.5">
 								<div
 									id="icon-box-rgb-garasi"
-									class="w-10 h-10 rounded-lg bg-white dark:bg-zinc-900 border border-[#E2DFD7] dark:border-zinc-700 flex items-center justify-center text-zinc-400 transition-all shrink-0"
+									class="w-12 h-12 rounded-xl bg-white dark:bg-zinc-900 border border-[#E2DFD7] dark:border-zinc-700 flex items-center justify-center text-zinc-400 transition-all shrink-0"
 								>
-									<i data-lucide="sparkles" class="w-4 h-4"></i>
+									<i data-lucide="sparkles" class="w-5 h-5"></i>
 								</div>
 								<div>
 									<h3
-										class="font-semibold text-sm text-zinc-900 dark:text-zinc-100"
+										class="font-semibold text-base text-zinc-900 dark:text-zinc-100"
 									>
-										RGB Garasi
+										Lampu RGB Garasi
 									</h3>
 									<p
 										id="status-rgb-garasi"
-										class="text-xs text-zinc-500 dark:text-zinc-400"
+										class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5"
 									>
-										Mati
+										2 Lampu RGB • Mati
 									</p>
 								</div>
 							</div>
@@ -1185,7 +1142,7 @@
 									id="input-rgb-garasi"
 									type="checkbox"
 									class="sr-only peer"
-									onchange="AuraHome.toggleRgbLight('rgbGarasi', this.checked)"
+									onchange="AuraHome.toggleRgbGarasi(this.checked)"
 								/>
 								<div
 									class="w-11 h-6 bg-zinc-300 dark:bg-zinc-700 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:shadow-xs after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-cyan-500 peer-checked:via-purple-500 peer-checked:to-pink-500"

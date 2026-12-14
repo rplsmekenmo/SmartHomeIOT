@@ -1,5 +1,5 @@
 /**
- * Modul sinkronisasi background dengan Blynk Cloud API (V0 - V11).
+ * Modul sinkronisasi background dengan Blynk Cloud API (V0 - V10).
  * Dilengkapi pengamanan Anti-Konflik Polling (pollSeq, activePollId, AbortController)
  * dan Per-Pin Lock untuk mencegah state flicker saat user berinteraksi.
  */
@@ -142,7 +142,7 @@
 			const encodedToken = encodeURIComponent(token);
 			const [pinsRes, hwRes] = await Promise.all([
 				fetchWithTimeout(
-					`https://${server}/external/api/get?token=${encodedToken}&V0&V1&V2&V3&V4&V5&V6&V7&V8&V9&V10&V11`,
+					`https://${server}/external/api/get?token=${encodedToken}&V0&V1&V2&V3&V4&V5&V6&V7&V8&V9&V10`,
 					signal,
 				),
 				fetchWithTimeout(
@@ -191,15 +191,12 @@
 			if (isUnlocked(p.garasi) && data.V5 !== undefined) {
 				s.rooms.garasi = Number(data.V5) === 1;
 			}
-			if (isUnlocked(p.rgbTamu) && data.V6 !== undefined) {
-				s.rgbTamu = Number(data.V6) === 1;
-			}
-			if (isUnlocked(p.rgbGarasi) && data.V7 !== undefined) {
-				s.rgbGarasi = Number(data.V7) === 1;
+			if (isUnlocked(p.rgbGarasi) && data.V6 !== undefined) {
+				s.rgbGarasi = Number(data.V6) === 1;
 			}
 
-			if (isUnlocked(p.doorbell) && data.V8 !== undefined) {
-				if (Number(data.V8) === 1) {
+			if (isUnlocked(p.doorbell) && data.V7 !== undefined) {
+				if (Number(data.V7) === 1) {
 					if (!remoteDoorbellHandled) {
 						remoteDoorbellHandled = true;
 						if (typeof ns.triggerDoorbellFeedback === "function") {
@@ -214,22 +211,22 @@
 				}
 			}
 
-			if (isUnlocked(p.temp) && data.V9 !== undefined) {
-				const parsedTemp = parseFloat(data.V9);
+			if (isUnlocked(p.temp) && data.V8 !== undefined) {
+				const parsedTemp = parseFloat(data.V8);
 				if (!Number.isNaN(parsedTemp) && Number.isFinite(parsedTemp)) {
 					s.temp = parsedTemp;
 				}
 			}
 
-			if (isUnlocked(p.humidity) && data.V10 !== undefined) {
-				const parsedHumidity = parseFloat(data.V10);
+			if (isUnlocked(p.humidity) && data.V9 !== undefined) {
+				const parsedHumidity = parseFloat(data.V9);
 				if (!Number.isNaN(parsedHumidity) && Number.isFinite(parsedHumidity)) {
 					s.humidity = Math.round(parsedHumidity);
 				}
 			}
 
-			if (isUnlocked(p.threshold) && data.V11 !== undefined) {
-				const parsedThreshold = parseInt(data.V11, 10);
+			if (isUnlocked(p.threshold) && data.V10 !== undefined) {
+				const parsedThreshold = parseInt(data.V10, 10);
 				if (
 					!Number.isNaN(parsedThreshold) &&
 					parsedThreshold >= 20 &&
